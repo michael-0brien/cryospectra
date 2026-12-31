@@ -1,0 +1,2062 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Higher-order Fourier statistics for cryo-EM in JAX: polyspectra and shell correlations beyond the FSC.">
+      
+      
+      
+        <link rel="canonical" href="https://michael-0brien.github.io/cryospectra/statistics/">
+      
+      
+      
+      
+        <link rel="prev" href="./..">
+      
+      
+        <link rel="next" href="../examples/polyspectra/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>The statistics - cryospectra</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/cryospectra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="cryospectra" class="md-header__button md-logo" aria-label="cryospectra" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            cryospectra
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              The statistics
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/michael-0brien/cryospectra" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    michael-0brien/cryospectra
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="cryospectra" class="md-nav__button md-logo" aria-label="cryospectra" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    cryospectra
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/michael-0brien/cryospectra" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    michael-0brien/cryospectra
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The statistics
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The statistics
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-these-statistics-come-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where these statistics come from
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#starting-point-the-power-spectrum-and-the-fsc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Starting point: the power spectrum and the FSC
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#three-and-four-coefficients" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Three and four coefficients
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pair-maps-a-real-space-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pair maps: a real-space picture
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-scale-of-comparison-mathbf-k" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The scale of comparison <span class="arithmatex">\(|\mathbf K|\)</span>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-disconnected-part" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The disconnected part
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-shell-correlation-of-four-coefficients-the-tsc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The shell correlation of four coefficients: the TSC
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-shell-correlation-of-three-coefficients" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        No shell correlation of three coefficients
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#correlations-and-normalized-polyspectra" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Correlations and normalized polyspectra
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multipoles-resolving-by-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Multipoles: resolving by shape
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rotating-multipoles-resolving-by-orientation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rotating multipoles: resolving by orientation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deconvolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deconvolution
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parity-the-hand-of-a-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parity: the hand of a map
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#padding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Padding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-polyspectra-in-full" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The polyspectra in full
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Conventions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        References
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Examples
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Introduction
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/polyspectra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Polyspectra and higher-order shell correlations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/multipoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Multipoles: angular decompositions of polyspectra
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/gradients/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gradients and JAX transformations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Applications
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Applications
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/ensemble/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organizing an ensemble of maps
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Parity-odd polyspectra: the hand of a map
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Functions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/grid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FrequencyGrid
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/basis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HarmonicBasis and rotate_multipoles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/estimators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Estimators and sums
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/readers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reading and combining sums
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-these-statistics-come-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where these statistics come from
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#starting-point-the-power-spectrum-and-the-fsc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Starting point: the power spectrum and the FSC
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#three-and-four-coefficients" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Three and four coefficients
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pair-maps-a-real-space-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pair maps: a real-space picture
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-scale-of-comparison-mathbf-k" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The scale of comparison <span class="arithmatex">\(|\mathbf K|\)</span>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-disconnected-part" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The disconnected part
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-shell-correlation-of-four-coefficients-the-tsc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The shell correlation of four coefficients: the TSC
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-shell-correlation-of-three-coefficients" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        No shell correlation of three coefficients
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#correlations-and-normalized-polyspectra" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Correlations and normalized polyspectra
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multipoles-resolving-by-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Multipoles: resolving by shape
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rotating-multipoles-resolving-by-orientation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rotating multipoles: resolving by orientation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deconvolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deconvolution
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parity-the-hand-of-a-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parity: the hand of a map
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#padding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Padding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-polyspectra-in-full" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The polyspectra in full
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Conventions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        References
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="the-statistics">The statistics<a class="headerlink" href="#the-statistics" title="Permanent link">&para;</a></h1>
+<p>This page builds <code>cryospectra</code>'s statistics up from two you know, the power spectrum and the FSC. The
+<a href="../examples/polyspectra/">examples</a> show what they are good for.</p>
+<h2 id="where-these-statistics-come-from">Where these statistics come from<a class="headerlink" href="#where-these-statistics-come-from" title="Permanent link">&para;</a></h2>
+<p>The statistics beyond the power spectrum are standard tools in <strong>cosmology</strong>, where they measure
+structure in the cosmic microwave background and in the distribution of galaxies. <code>cryospectra</code> adapts
+them to cryo-EM, and computes them as the cosmology codes do, from products of band-pass filtered
+maps (see the references at the end). This page borrows some of cosmology's vocabulary too
+(Gaussian, non-Gaussian, connected), because it names exactly what these statistics measure.</p>
+<h2 id="starting-point-the-power-spectrum-and-the-fsc">Starting point: the power spectrum and the FSC<a class="headerlink" href="#starting-point-the-power-spectrum-and-the-fsc" title="Permanent link">&para;</a></h2>
+<p>Write <span class="arithmatex">\(F(\mathbf p)\)</span> for a map's Fourier coefficient at spatial frequency <span class="arithmatex">\(\mathbf p\)</span>, as returned
+by <code>rfftn</code>. Over a resolution shell <span class="arithmatex">\(k\)</span>, the power spectrum and the FSC are</p>
+<div class="arithmatex">\[
+P(k) = \big\langle |F(\mathbf p)|^2 \big\rangle_{\mathbf p \in k} ,
+\]</div>
+<div class="arithmatex">\[
+\mathrm{FSC}(k) = \frac{\mathrm{Re} \sum_{\mathbf p \in k} F_a(\mathbf p)\, F_b^*(\mathbf p)}
+{\sqrt{\sum_{\mathbf p \in k} |F_a|^2 \,\sum_{\mathbf p \in k} |F_b|^2}} .
+\]</div>
+<p>Both multiply <strong>two</strong> Fourier coefficients whose frequencies cancel: for a real map,
+<span class="arithmatex">\(F(\mathbf p)^* = F(-\mathbf p)\)</span> (Friedel symmetry), so <span class="arithmatex">\(|F(\mathbf p)|^2 = F(\mathbf p) F(-\mathbf p)\)</span>.
+Multiplying coefficients whose frequencies add up to zero is what makes an average
+independent of where the structure sits in the box.</p>
+<h2 id="three-and-four-coefficients">Three and four coefficients<a class="headerlink" href="#three-and-four-coefficients" title="Permanent link">&para;</a></h2>
+<p>The same idea extends to more coefficients:</p>
+<ul>
+<li><strong>Three</strong>: two frequencies <span class="arithmatex">\(\mathbf p_1\)</span> and <span class="arithmatex">\(\mathbf p_2\)</span> and their sum <span class="arithmatex">\(\mathbf K = \mathbf p_1 + \mathbf p_2\)</span>,
+  in the product <span class="arithmatex">\(F(\mathbf p_1) F(\mathbf p_2) F(\mathbf K)^*\)</span>. The three frequencies form a
+  <strong>triangle</strong>. Averaged over triangles with sides in shells <span class="arithmatex">\(k_1\)</span>, <span class="arithmatex">\(k_2\)</span> and <span class="arithmatex">\(k_3\)</span>, this is the
+  binned <strong>bispectrum</strong> <span class="arithmatex">\(B(k_1, k_2, k_3)\)</span> [4, 5].</li>
+<li><strong>Four</strong>: two pairs that add up to the same <span class="arithmatex">\(\mathbf K\)</span>, <span class="arithmatex">\(\mathbf p_1 + \mathbf p_2 = \mathbf p_3 + \mathbf p_4 = \mathbf K\)</span>,
+  in the product <span class="arithmatex">\(F(\mathbf p_1) F(\mathbf p_2) F(\mathbf p_3)^* F(\mathbf p_4)^*\)</span>. The four frequencies form a
+  <strong>quadrilateral</strong> with diagonal <span class="arithmatex">\(\mathbf K\)</span>. Averaged over quadrilaterals with sides in four shells and diagonal
+  length in a bin of <span class="arithmatex">\(|\mathbf K|\)</span>, this is the <strong>trispectrum</strong> <span class="arithmatex">\(T(k_1, k_2, k_3, k_4; |\mathbf K|)\)</span>.</li>
+</ul>
+<p><code>cryospectra</code> calls a triangle or quadrilateral a <strong>configuration</strong>, its frequencies its <strong>legs</strong>, and
+the power spectrum, bispectrum and trispectrum together the <strong>polyspectra</strong>.</p>
+<p><strong>With two maps,</strong> as for the FSC, the legs are shared between them: for four coefficients, map <span class="arithmatex">\(a\)</span>
+supplies <span class="arithmatex">\(\mathbf p_1\)</span> and <span class="arithmatex">\(\mathbf p_2\)</span> (on shells <span class="arithmatex">\(k_1\)</span> and <span class="arithmatex">\(k_2\)</span>) and map <span class="arithmatex">\(b\)</span> supplies
+<span class="arithmatex">\(\mathbf p_3\)</span> and <span class="arithmatex">\(\mathbf p_4\)</span> (on shells <span class="arithmatex">\(k_3\)</span> and <span class="arithmatex">\(k_4\)</span>). For three, map <span class="arithmatex">\(a\)</span> supplies
+<span class="arithmatex">\(\mathbf p_1\)</span> and <span class="arithmatex">\(\mathbf p_2\)</span>, and map <span class="arithmatex">\(b\)</span> the coefficient at their sum <span class="arithmatex">\(\mathbf K\)</span>. Maps are
+labelled by letters, <span class="arithmatex">\(F_a\)</span> and <span class="arithmatex">\(F_b\)</span>; numbers label legs and shells.</p>
+<p>Why look at these? The power spectrum and the FSC ignore how the phases of coefficients at
+<em>different</em> frequencies relate, and that is where a structure's shape lives: a map with randomized
+phases has the same power spectrum but no structure. Averaged over such randomizations, the
+bispectrum is zero, and the trispectrum reduces to products of power spectra. Anything beyond that
+measures how detail at different resolutions is arranged together.</p>
+<p>Cosmologists call a field whose Fourier phases are independent and random <strong>Gaussian</strong>: its
+power spectrum describes it completely. Departures from it, <strong>non-Gaussianity</strong>, are exactly
+what the bispectrum and the connected trispectrum measure. A protein map is strongly
+non-Gaussian; noise is Gaussian.</p>
+<h2 id="pair-maps-a-real-space-picture">Pair maps: a real-space picture<a class="headerlink" href="#pair-maps-a-real-space-picture" title="Permanent link">&para;</a></h2>
+<p>For two shells <span class="arithmatex">\(k_1\)</span> and <span class="arithmatex">\(k_2\)</span>, the <strong>pair map</strong> adds up, at each frequency <span class="arithmatex">\(\mathbf K\)</span>, the
+products of one coefficient from each shell that reach it:</p>
+<div class="arithmatex">\[
+Q_{k_1 k_2}(\mathbf K) = \frac{1}{N} \sum_{\substack{\mathbf p_1 \in k_1,\ \mathbf p_2 \in k_2 \\ \mathbf p_1 + \mathbf p_2 = \mathbf K}} F(\mathbf p_1)\, F(\mathbf p_2) ,
+\]</div>
+<p>with <span class="arithmatex">\(N\)</span> the number of voxels. In real space, it is simply the map band-pass filtered to shell
+<span class="arithmatex">\(k_1\)</span>, times the map band-pass filtered to shell <span class="arithmatex">\(k_2\)</span>, which is how <code>cryospectra</code> computes it, as
+PolyBin3D does [4]. The
+trispectrum compares pair maps; the bispectrum compares a pair map with the map itself.</p>
+<p><span class="arithmatex">\(|\mathbf p_1 + \mathbf p_2|\)</span> must stay below Nyquist, or the pair map would wrap around the box.
+<code>FrequencyGrid.valid_shell_pairs</code> lists the pairs of shells a box allows.</p>
+<h2 id="the-scale-of-comparison-mathbf-k">The scale of comparison <span class="arithmatex">\(|\mathbf K|\)</span><a class="headerlink" href="#the-scale-of-comparison-mathbf-k" title="Permanent link">&para;</a></h2>
+<p><span class="arithmatex">\(|\mathbf K|\)</span> is a spatial frequency, so <span class="arithmatex">\(1/|\mathbf K|\)</span> is a length: the distance over which the
+pair map compares how fine detail is arranged. Small <span class="arithmatex">\(|\mathbf K|\)</span> compares the arrangement over
+long distances, large <span class="arithmatex">\(|\mathbf K|\)</span> over short ones.</p>
+<p>This is what lets the TSC tell kinds of difference apart. Shifting part of a structure by
+<span class="arithmatex">\(\mathbf u\)</span> multiplies its Fourier coefficients by phases <span class="arithmatex">\(e^{-2\pi i \mathbf p \cdot \mathbf u}\)</span>,
+so a pair product picks up <span class="arithmatex">\(e^{-2\pi i \mathbf K \cdot \mathbf u}\)</span>, which depends only on
+<span class="arithmatex">\(\mathbf K\)</span>. Comparisons over distances much longer than the shift hardly notice it. Material that
+is added or removed, on the other hand, is missing at every scale. So between two maps, motion
+shows up mostly at large <span class="arithmatex">\(|\mathbf K|\)</span>, and a change in composition at every <span class="arithmatex">\(|\mathbf K|\)</span>.</p>
+<h2 id="the-disconnected-part">The disconnected part<a class="headerlink" href="#the-disconnected-part" title="Permanent link">&para;</a></h2>
+<p>Some quadrilaterals have legs that simply pair up, so that their product splits into two power
+spectra, <span class="arithmatex">\(|F(\mathbf p_1)|^2 |F(\mathbf p_2)|^2\)</span>: the same for any map with that power spectrum,
+phases randomized or not. This is the <strong>disconnected</strong> (or <em>Gaussian</em>) part of the trispectrum:
+all a Gaussian field has. There are two ways to pair up:</p>
+<ul>
+<li><strong>A:</strong> <span class="arithmatex">\(\mathbf p_3 = \mathbf p_1\)</span> and <span class="arithmatex">\(\mathbf p_4 = \mathbf p_2\)</span>, possible when map <span class="arithmatex">\(b\)</span>'s shells
+  are map <span class="arithmatex">\(a\)</span>'s, <span class="arithmatex">\((k_3, k_4) = (k_1, k_2)\)</span>;</li>
+<li><strong>B:</strong> <span class="arithmatex">\(\mathbf p_3 = \mathbf p_2\)</span> and <span class="arithmatex">\(\mathbf p_4 = \mathbf p_1\)</span>, possible when they are swapped,
+  <span class="arithmatex">\((k_3, k_4) = (k_2, k_1)\)</span>.</li>
+</ul>
+<p>With equal shells, <span class="arithmatex">\(k_1 = k_2\)</span>, both are possible, and the quadrilaterals with
+<span class="arithmatex">\(\mathbf p_1 = \mathbf p_2\)</span> satisfy both; they are counted once. The <strong>connected</strong> trispectrum
+removes the disconnected part, keeping only what the power spectrum does not already determine:
+the non-Gaussian part. A bispectrum has no disconnected part.</p>
+<h2 id="the-shell-correlation-of-four-coefficients-the-tsc">The shell correlation of four coefficients: the TSC<a class="headerlink" href="#the-shell-correlation-of-four-coefficients-the-tsc" title="Permanent link">&para;</a></h2>
+<p>The FSC normalizes the cross power spectrum of two maps so that it lies between <span class="arithmatex">\(-1\)</span> and <span class="arithmatex">\(1\)</span>: it is
+the cosine between two objects of the same kind, one from each map (the two maps' coefficients on
+a shell). That is what makes it 1 for identical maps, unchanged when the maps are swapped or
+scaled, and bounded by 1. <code>cryospectra</code> calls a statistic with these properties a <strong>shell
+correlation</strong>. The trispectral shell correlation (TSC) is one for four coefficients.</p>
+<p><strong>TSC.</strong> The FSC of the two maps' pair maps: map <span class="arithmatex">\(a\)</span>'s on shells <span class="arithmatex">\((k_1, k_2)\)</span> against map <span class="arithmatex">\(b\)</span>'s on the
+same shells, per bin of <span class="arithmatex">\(|\mathbf K|\)</span>. Written as a sum over quadrilaterals,</p>
+<div class="arithmatex">\[
+\begin{aligned}
+S_{ab} &amp;= \sum_{\substack{\mathbf p_1 + \mathbf p_2 = \mathbf p_3 + \mathbf p_4 = \mathbf K \\ |\mathbf K| \in \kappa}} F_a(\mathbf p_1)\, F_a(\mathbf p_2)\, F_b^*(\mathbf p_3)\, F_b^*(\mathbf p_4) \\
+&amp;= N^2 \sum_{|\mathbf K| \in \kappa} Q_{aa}(\mathbf K)\, Q^*_{bb}(\mathbf K) ,
+\end{aligned}
+\]</div>
+<p>and <span class="arithmatex">\(S_{aa}\)</span>, <span class="arithmatex">\(S_{bb}\)</span> the same for each map with itself,</p>
+<div class="arithmatex">\[
+\mathrm{TSC}(k_1, k_2; |\mathbf K|) = \frac{\mathrm{Re}\, S_{ab}}{\sqrt{S_{aa}\, S_{bb}}} .
+\]</div>
+<p>Like the FSC, the TSC lies between <span class="arithmatex">\(-1\)</span> and <span class="arithmatex">\(1\)</span>, is 1 for identical maps, and does not change when
+the maps are swapped or scaled.</p>
+<p><strong>Two pairings.</strong> Above, each pair map is built from one map: <span class="arithmatex">\(Q_{aa}\)</span> against <span class="arithmatex">\(Q_{bb}\)</span>
+(<code>pairing="self"</code>, the default). A pair map can also take a leg from each map, and the <strong>cross
+TSC</strong> compares <span class="arithmatex">\(Q_{ab}\)</span> against <span class="arithmatex">\(Q_{ba}\)</span>, the same combination with the maps' roles swapped
+(<code>pairing="cross"</code>): it asks whether combining the two maps' detail across resolutions gives the
+same result whichever map supplies which resolution. It has the same properties, and is <code>nan</code>
+for <span class="arithmatex">\(k_1 = k_2\)</span>, where <span class="arithmatex">\(Q_{ab} = Q_{ba}\)</span> for any two maps. These are the only two ways to build a
+shell correlation from two maps' pair maps: the second pair map must be the first with the maps
+swapped.</p>
+<p><strong>Connected TSC.</strong> Each sum minus its disconnected part <span class="arithmatex">\(D\)</span>, the quadrilaterals whose legs pair up:</p>
+<div class="arithmatex">\[
+\mathrm{TSC}_c = \frac{\mathrm{Re}\,(S_{ab} - D_{ab})}{\sqrt{(S_{aa} - D_{aa})(S_{bb} - D_{bb})}} ,
+\]</div>
+<div class="arithmatex">\[
+D_{xy} = m \sum_{|\mathbf K| \in \kappa} \sum_{\mathbf p_1 + \mathbf p_2 = \mathbf K} C_{xy}(\mathbf p_1)\, C_{xy}(\mathbf p_2) - [\text{all equal}] \sum_{\substack{\mathbf p \in k_1 \\ |2\mathbf p| \in \kappa}} C_{xy}(\mathbf p)^2 ,
+\]</div>
+<p>for <span class="arithmatex">\(x, y \in \{a, b\}\)</span>, with <span class="arithmatex">\(C_{xy}(\mathbf p) = F_x(\mathbf p) F_y^*(\mathbf p)\)</span>, <span class="arithmatex">\(m\)</span> the number
+of pairings (1, or 2 for equal shells), and the last term counting the quadrilaterals with
+<span class="arithmatex">\(\mathbf p_1 = \mathbf p_2\)</span> once. The disconnected parts are exactly what the FSC measures, so the
+connected TSC reports only what the FSC cannot. Independent noise leaves it unbiased on average, so
+it does not decrease with noise the way the FSC does. As a ratio of differences it is not strictly
+bounded by 1: values slightly above 1 occur, from noise, when two maps agree closely. Bins where a
+map's connected part is a small share of its sum (below <code>minimum_connected_fraction</code>, 0.2 by
+default) are <code>nan</code>.</p>
+<p><strong>Only on the diagonal.</strong> The configuration above, where map <span class="arithmatex">\(b\)</span>'s legs lie on map <span class="arithmatex">\(a\)</span>'s shells, is what
+<code>cryospectra</code> calls the <strong>diagonal</strong>. Map <span class="arithmatex">\(b\)</span>'s pair map can also take other shells, <span class="arithmatex">\((k_3, k_4)\)</span>,
+across the same <span class="arithmatex">\(\mathbf K\)</span>, but then the two pair maps are different objects: the value is not 1
+for identical maps, nor unchanged when the maps are swapped. Such configurations are
+cross-trispectra rather than shell correlations: <code>BinnedTrispectrum(grid, k1, k2, k3, k4)</code> computes
+them, <code>estimate_polyspectrum</code> reads them (see <a href="#correlations-and-normalized-polyspectra">Correlations and normalized
+polyspectra</a>), and <code>correlate_shells</code> refuses them.
+<code>FrequencyGrid.valid_shell_quadruplets</code> lists every configuration, and <code>sums.diagonal()</code> picks out
+the diagonal ones.</p>
+<p><strong>Adding bins first.</strong> As for an FSC over a range of shells, sums are added (over shells, bins or
+maps) before a ratio is taken. Added over every <span class="arithmatex">\(|\mathbf K|\)</span>, the TSC is the correlation of the
+two pair maps as whole maps.</p>
+<h2 id="no-shell-correlation-of-three-coefficients">No shell correlation of three coefficients<a class="headerlink" href="#no-shell-correlation-of-three-coefficients" title="Permanent link">&para;</a></h2>
+<p>A shell correlation compares two objects of the same kind, one from each map. Three legs cannot be
+split that way: a three-point sum always pairs a two-leg product with a single field, such as map
+<span class="arithmatex">\(a\)</span>'s pair map with map <span class="arithmatex">\(b\)</span>'s coefficients. Such a ratio depends on the order of the maps and is not 1
+for identical maps, so the bispectrum has no shell correlation. It is a spectrum: the estimators
+compute it, and its cross-bispectra between maps, and <code>estimate_polyspectrum</code> reads it, normalized
+either way (below).</p>
+<h2 id="correlations-and-normalized-polyspectra">Correlations and normalized polyspectra<a class="headerlink" href="#correlations-and-normalized-polyspectra" title="Permanent link">&para;</a></h2>
+<p>Every estimator returns <strong>sums</strong>: a cross sum, the two self sums (each map's own version of the
+objects being multiplied), and the number of configurations. Two readers combine them:</p>
+<table>
+<thead>
+<tr>
+<th>Reader</th>
+<th>Question</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>correlate_shells(sums)</code></td>
+<td>how alike are two maps?</td>
+<td>the shell correlation: the FSC, or the TSC on the diagonal</td>
+</tr>
+<tr>
+<td><code>estimate_polyspectrum(sums)</code></td>
+<td>how much structure is there?</td>
+<td>the polyspectrum in physical units, averaged over each bin's configurations</td>
+</tr>
+<tr>
+<td><code>estimate_polyspectrum(sums, normalization="power")</code></td>
+<td>the same, relative to the maps' own power</td>
+<td>the cross sum over the geometric mean of the self sums: dimensionless, unchanged when a map is scaled</td>
+</tr>
+</tbody>
+</table>
+<p><code>correlate_shells</code> gives a value only where it is a shell correlation, and refuses the rest. The
+normalized polyspectrum is defined for every statistic. Where both apply they are the same number;
+elsewhere the normalized polyspectrum is not 1 for identical maps, and for a single map it
+describes that map:</p>
+<ul>
+<li><strong>the bicoherence</strong>, the bispectrum normalized by power: for one map, how strongly its detail on
+  shells <span class="arithmatex">\(k_1\)</span> and <span class="arithmatex">\(k_2\)</span> combines into its detail on <span class="arithmatex">\(k_3\)</span>, at most 1;</li>
+<li><strong>multipole coefficients</strong>, each multipole relative to the monopole's self sums (below);</li>
+<li><strong>the parity-odd TSC</strong>, a measure of handedness (<a href="#parity-the-hand-of-a-map">Parity</a>);</li>
+<li><strong>trispectra off the diagonal</strong>.</li>
+</ul>
+<p>Both normalizations come from the same sums, so choosing one costs nothing.</p>
+<h2 id="multipoles-resolving-by-shape">Multipoles: resolving by shape<a class="headerlink" href="#multipoles-resolving-by-shape" title="Permanent link">&para;</a></h2>
+<p>Binning by <span class="arithmatex">\(|\mathbf K|\)</span> sorts quadrilaterals by one length. <strong>Multipoles</strong> sort them by <em>shape</em>
+instead: the angles between their legs are expanded in a basis of functions that do not change when
+the whole quadrilateral is rotated (an <strong>isotropic basis</strong>), and each coefficient of that expansion
+is a multipole, much as a function on a sphere has spherical-harmonic coefficients. <span class="arithmatex">\(|\mathbf K|\)</span>
+is then added over.</p>
+<p><strong>The basis.</strong> In 3D it is that of Cahn and Slepian [1], a function of three leg directions labelled
+<span class="arithmatex">\((\ell_1, \ell_2, \ell_3)\)</span> and normalized so that <span class="arithmatex">\(\mathcal P_{000} = 1\)</span>:</p>
+<div class="arithmatex">\[
+\mathcal P_{\ell_1 \ell_2 \ell_3}(\hat{\mathbf p}_1, \hat{\mathbf p}_2, \hat{\mathbf p}_3) \propto \sum_{m_1 m_2 m_3} \begin{pmatrix} \ell_1 &amp; \ell_2 &amp; \ell_3 \\ m_1 &amp; m_2 &amp; m_3 \end{pmatrix} \prod_{i=1}^{3} Y_{\ell_i m_i}(\hat{\mathbf p}_i) .
+\]</div>
+<p>In 2D it is the real form [2]: <span class="arithmatex">\(\sqrt 2 \cos\)</span> and <span class="arithmatex">\(\sqrt 2 \sin\)</span> of
+<span class="arithmatex">\(m_1 \theta_1 + m_2 \theta_2 + m_3 \theta_3\)</span>, with <span class="arithmatex">\(m_1 + m_2 + m_3 = 0\)</span>. The <span class="arithmatex">\((0, 0, 0)\)</span>
+multipole, the <strong>monopole</strong>, weights every quadrilateral equally.</p>
+<p><strong>TSC multipoles.</strong> Each quadrilateral of the TSC is weighted by <span class="arithmatex">\(\mathcal P_\Lambda\)</span>, with
+<span class="arithmatex">\(\Lambda = (\ell_1, \ell_2, \ell_3)\)</span>, and every
+multipole is normalized by the monopole's sums of each map with itself, the only ones that are
+always positive:</p>
+<div class="arithmatex">\[
+\zeta^{\Lambda}_{xy} = \sum_{\square} F_x(\mathbf p_1)\, F_x(\mathbf p_2)\, F_y^*(\mathbf p_3)\, F_y^*(\mathbf p_4)\, \mathcal P_{\Lambda}(\hat{\mathbf p}_1, \hat{\mathbf p}_2, \hat{\mathbf p}_3) ,
+\]</div>
+<div class="arithmatex">\[
+\mathrm{TSC}^{\Lambda}_c = \frac{\mathrm{Re}\,(\zeta^{\Lambda}_{ab} - D^{\Lambda}_{ab})}
+{\sqrt{(\zeta^{000}_{aa} - D^{000}_{aa})(\zeta^{000}_{bb} - D^{000}_{bb})}} ,
+\]</div>
+<p>with the sum over the same quadrilaterals as the TSC, every <span class="arithmatex">\(|\mathbf K|\)</span> included. The monopole is
+the TSC added over every <span class="arithmatex">\(|\mathbf K|\)</span>.</p>
+<p><strong>Computing them.</strong> Multipole statistics take a <strong><code>HarmonicBasis</code></strong>, which holds the basis functions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">basis</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">HarmonicBasis</span><span class="p">(</span><span class="n">max_l</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>          <span class="c1"># every multipole with leg degrees up to 2</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">MultipoleTrispectrum</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">k1</span><span class="p">,</span> <span class="n">k2</span><span class="p">,</span> <span class="n">basis</span><span class="o">=</span><span class="n">basis</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">sums</span> <span class="o">=</span> <span class="n">estimator</span><span class="p">(</span><span class="n">rfft_1</span><span class="p">,</span> <span class="n">rfft_2</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">coefficients</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">estimate_polyspectrum</span><span class="p">(</span><span class="n">sums</span><span class="p">,</span> <span class="n">normalization</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>  <span class="c1"># every multipole</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">tsc</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">correlate_shells</span><span class="p">(</span><span class="n">sums</span><span class="p">)</span>    <span class="c1"># the monopole: the TSC over every |K|</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">estimator</span><span class="o">.</span><span class="n">multipole_names</span>       <span class="c1"># ('l=(0,0,0)', 'l=(0,1,1)', ...): the order of the last axis</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">estimator</span><span class="o">.</span><span class="n">multipole_parities</span>    <span class="c1"># 'even' or 'odd' under a mirror image, per multipole</span>
+</code></pre></div>
+<p>The monopole always comes first, and a lower <code>max_l</code> gives exactly the first multipoles of a higher
+one, so a particular multipole is chosen by indexing. Calling the basis evaluates every function at
+once, <code>basis(p1, p2, p3)</code> for unit vectors of the free legs: weighting each configuration's product
+of coefficients by these values and summing reproduces the estimator's multipoles.</p>
+<p><strong>What the multipoles see.</strong> Given the shells, each diagonal of a quadrilateral depends on one angle,</p>
+<div class="arithmatex">\[
+\begin{aligned}
+|\mathbf K|^2 &amp;= k_1^2 + k_2^2 + 2 k_1 k_2\, \hat{\mathbf p}_1 \cdot \hat{\mathbf p}_2 , \\
+|\mathbf p_1 - \mathbf p_3|^2 &amp;= k_1^2 + k_3^2 - 2 k_1 k_3\, \hat{\mathbf p}_1 \cdot \hat{\mathbf p}_3 ,
+\end{aligned}
+\]</div>
+<p>and the multipoles that depend on those angles alone are Legendre polynomials of them. So the
+<span class="arithmatex">\((\ell, \ell, 0)\)</span> multipoles describe <span class="arithmatex">\(|\mathbf K|\)</span> (as the binned TSC does), the <span class="arithmatex">\((\ell, 0, \ell)\)</span>
+multipoles the second diagonal, which binning cannot resolve, and the multipoles that couple all
+three directions the shape beyond both.</p>
+<p><strong>Parity.</strong> Some multipoles change sign when the map is replaced by its mirror image
+(<strong>parity-odd</strong>); the others do not (<strong>parity-even</strong>) [1]. Parity-odd multipoles therefore measure a
+map's <strong>hand</strong>, which the FSC and the power spectrum cannot: in 3D, those with odd
+<span class="arithmatex">\(\ell_1 + \ell_2 + \ell_3\)</span>; in 2D, the sine multipoles.</p>
+<p><strong>Disconnected parts</strong> use the same pairings as before. With <span class="arithmatex">\(\mathbf p_3 = \mathbf p_1\)</span>, a pairing
+falls in the <span class="arithmatex">\((\ell, 0, \ell)\)</span> multipoles alone; with <span class="arithmatex">\(\mathbf p_3 = \mathbf p_2\)</span>, it spreads over
+many.</p>
+<p><strong>Bispectrum multipoles.</strong> The same idea for three coefficients: the angle between the two legs,
+<span class="arithmatex">\(\hat{\mathbf p}_1 \cdot \hat{\mathbf p}_2\)</span>, is expanded in Legendre polynomials,
+<span class="arithmatex">\(\sqrt{2\ell + 1}\, P_\ell\)</span> (in 2D, <span class="arithmatex">\(1\)</span>, <span class="arithmatex">\(\sqrt 2 \cos \ell(\theta_1 - \theta_2)\)</span> and
+<span class="arithmatex">\(\sqrt 2 \sin \ell(\theta_1 - \theta_2)\)</span>), with the third leg anywhere.
+<code>MultipoleBispectrum(grid, k1, k2, basis=basis)</code> and <code>cryospectra.bispectrum(..., basis=basis)</code>
+compute them, with the same <code>HarmonicBasis</code>. A 3D bispectrum cannot measure the hand, because a
+triangle is flat: its mirror image is a rotation of it.</p>
+<p><strong>Finding the literature.</strong> In cosmology, these are the <em>multipoles of the N-point correlation
+functions in the isotropic basis</em> [1, 2, 3]. One caution: "bispectrum multipoles" in cosmology
+usually means multipoles in the angle to the observer's <em>line of sight</em>, which has no counterpart in
+cryo-EM.</p>
+<h2 id="rotating-multipoles-resolving-by-orientation">Rotating multipoles: resolving by orientation<a class="headerlink" href="#rotating-multipoles-resolving-by-orientation" title="Permanent link">&para;</a></h2>
+<p>The multipoles above are isotropic: rotating a map leaves them unchanged, so they compare how
+detail is arranged, not which way it points. Rotating multipoles keep the orientation.</p>
+<p><strong>Rotation degree.</strong> The harmonics of the legs' directions combine into functions of a total
+degree <span class="arithmatex">\(L\)</span>, the rotation degree, by the coupling rules of angular momentum [11, 12]. The
+functions of degree <span class="arithmatex">\(L = 0\)</span> are the isotropic ones. For <span class="arithmatex">\(L &gt; 0\)</span> they come in blocks of <span class="arithmatex">\(2L + 1\)</span>
+that turn into each other when every direction rotates together, exactly as the <span class="arithmatex">\(2L + 1\)</span> spherical
+harmonics of degree <span class="arithmatex">\(L\)</span> do. In 2D a block is the cosine and sine of the total phase, which turn
+into each other at <span class="arithmatex">\(L\)</span> times the rotation angle. With three legs, as in the trispectrum, legs 1
+and 2 couple first, to an intermediate degree <span class="arithmatex">\(\ell_{12}\)</span>, and then with leg 3: the tripolar
+spherical harmonics [11].</p>
+<p><strong>A note on "anisotropic".</strong> In cosmology, anisotropic multipoles describe dependence on the angle
+to the line of sight. The statistics of a survey are symmetric about that one axis, so a reduced
+expansion suffices: Legendre polynomials of the angle for the power spectrum [15], and tripolar
+harmonics coupled to the line of sight for the bispectrum [16]. A cryo-EM map has no such
+symmetry, so <code>cryospectra</code> keeps every component of every block. Cosmology's multipoles about an
+axis <span class="arithmatex">\(\hat{\mathbf n}\)</span> are a special case: combine each block with the harmonics of
+<span class="arithmatex">\(\hat{\mathbf n}\)</span>. Normalization conventions differ across the literature (by factors of
+<span class="arithmatex">\(2\ell + 1\)</span>, for instance).</p>
+<p><strong>Nothing is lost.</strong> Products of the legs' harmonics form a complete basis for functions of the
+legs' directions, and coupling them to rotation degrees is an orthogonal change of basis, so the
+expansion is exact. With <code>max_L</code> equal to the number of legs times <code>max_l</code>, it is complete up to leg
+degree <code>max_l</code>; the only approximations are the degree limits and the binning into shells. On a
+small shell, though, the few grid points offer too few directions to tell high degrees apart: high
+degrees are meaningful only on shells with enough points.</p>
+<p><strong>Choosing the multipoles.</strong> A <code>HarmonicBasis</code> sets the leg degrees and the rotation degrees,
+either as maxima or as exact sets:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">directions</span> <span class="o">=</span> <span class="n">HarmonicBasis</span><span class="p">(</span><span class="n">max_l</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">max_L</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>    <span class="c1"># one leg: every direction up to degree 4</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">basis</span> <span class="o">=</span> <span class="n">HarmonicBasis</span><span class="p">(</span><span class="n">l</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">L</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>       <span class="c1"># leg degrees 0 and 2, rotation degrees 0 and 2</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">power_sums</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">MultipolePowerspectrum</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">directions</span><span class="p">)(</span><span class="n">rfft_1</span><span class="p">,</span> <span class="n">rfft_2</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">four_point</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">MultipoleTrispectrum</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">k1</span><span class="p">,</span> <span class="n">k2</span><span class="p">,</span> <span class="n">basis</span><span class="o">=</span><span class="n">basis</span><span class="p">)(</span><span class="n">rfft_1</span><span class="p">,</span> <span class="n">rfft_2</span><span class="p">)</span>
+</code></pre></div>
+<p>Both sets include 0, because the monopole normalizes every multipole. With one leg (the power
+spectrum and FSC), a direction's degree is its rotation degree, so the two must be equal. Names
+read as <code>l=(2,2) L=2 m=-1</code> (leg degrees, rotation degree, component) in 3D and <code>m=(2,-1) cos</code> in
+2D.</p>
+<p><strong>FSC multipoles.</strong> <code>estimate_polyspectrum(power_sums, normalization="power")</code> resolves each shell's
+cross power by direction and divides by the monopole sums of each map with itself, so the monopole
+is the FSC. The other multipoles are coefficients rather than correlations (their weights take both
+signs), and say how the agreement between two maps depends on direction: a quadrupole, for instance,
+appears when resolution differs along one axis, as with preferred orientation. The 3D FSC [17]
+measures directional resolution over cones of directions; the harmonics here are a related but
+different approach. Odd degrees read the imaginary part of the cross power, and vanish for a map
+compared with itself.</p>
+<p><strong>Rotating multipoles of the bispectrum and trispectrum.</strong> The same functions resolve the
+bispectrum and trispectrum by orientation. Normalized by power, every multipole is divided by the
+monopole's self sums, which do not change when the maps rotate, so neither does the
+normalization.</p>
+<p><strong>Rotating results.</strong> <code>cryospectra.rotate_multipoles(sums, rotation)</code> gives the sums of the maps
+rotated by <code>rotation</code>, without recomputing them: rotation-0 multipoles stay as they are and each
+block is multiplied by its rotation matrix, the real Wigner D-matrix [13, 14]. A rotation is a
+3 x 3 matrix or a unit quaternion with the scalar first, acting actively (a feature at <span class="arithmatex">\(\mathbf x\)</span>
+moves to <span class="arithmatex">\(R\mathbf x\)</span>); in 2D, an angle in radians. It takes one rotation; for many, use <code>jax.vmap</code>.</p>
+<p><strong>Two properties of the grid:</strong></p>
+<ul>
+<li><em>Read rotating multipoles up to Nyquist.</em> Beyond Nyquist, shells extend past the faces of the
+  frequency cube, and only directions towards its corners remain, so the shell is anisotropic
+  because of the box. At Nyquist itself, <span class="arithmatex">\(\mathbf p\)</span> and <span class="arithmatex">\(-\mathbf p\)</span> are the same grid point,
+  so the direction is ambiguous. Below Nyquist, every direction is sampled.</li>
+<li><em>The lattice term.</em> A shell's grid points sit on a cubic (in 2D, square) lattice and share its
+  symmetry, so even a perfectly isotropic map has small rotating multipoles at the degrees that
+  symmetry allows: cubic combinations of degree 4, 6, 8, ... in 3D, and orders 4, 8, ... in 2D.
+  Degrees 1, 2, 3 and 5 are free of it, the quadrupole included. For the power spectrum, the
+  same estimator applied to a uniform field gives the term exactly, and <code>deconvolve</code> removes it
+  (see <a href="#deconvolution">Deconvolution</a>).</li>
+</ul>
+<p><strong>Cost.</strong> Memory and work grow with the number of harmonic components per leg (<span class="arithmatex">\(2\ell + 1\)</span> per
+degree in 3D, 2 per order in 2D), so the leg degrees <code>l</code> are the knob that saves memory. The
+rotation degrees <code>L</code> choose which multipoles are returned and cost almost nothing. Peak memory
+measured at <span class="arithmatex">\(64^3\)</span>, in float32 values per voxel:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>values per voxel</th>
+<th>at <span class="arithmatex">\(128^3\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bispectrum, <code>max_l=2, max_L=2</code></td>
+<td>55</td>
+<td>0.5 GB</td>
+</tr>
+<tr>
+<td>bispectrum, <code>max_l=4, max_L=8</code> (complete to degree 4)</td>
+<td>143</td>
+<td>1.2 GB</td>
+</tr>
+<tr>
+<td>trispectrum, <code>max_l=2</code></td>
+<td>345</td>
+<td>2.9 GB</td>
+</tr>
+<tr>
+<td>trispectrum, <code>l=(0, 2)</code></td>
+<td>196</td>
+<td>1.6 GB</td>
+</tr>
+</tbody>
+</table>
+<p>The power spectrum, the bispectrum and the 2D trispectrum take any degree. The 3D trispectrum
+stops at 2: its work grows as the cube of the components per leg. In a call spanning many
+shells, the trispectrum also stores maps for each shell, so its memory grows with the number of
+shells.</p>
+<p><strong>One pattern for every estimator.</strong> Each estimator adds products of Fourier coefficients over
+configurations, binned by the lengths of the legs and weighted by a function of their
+directions: the constant function for the binned estimators, the functions of a <code>HarmonicBasis</code>
+for the multipole estimators. The multipole estimators leave one length free, summed over:</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Directions weighted</th>
+<th>Length summed over</th>
+<th>The monopole equals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>power spectrum</td>
+<td><span class="arithmatex">\(\hat{\mathbf p}\)</span></td>
+<td>none</td>
+<td>the binned power spectrum</td>
+</tr>
+<tr>
+<td>bispectrum</td>
+<td><span class="arithmatex">\(\hat{\mathbf p}_1, \hat{\mathbf p}_2\)</span></td>
+<td>the third leg, <span class="arithmatex">\(\lvert\mathbf p_3\rvert\)</span></td>
+<td>the binned bispectrum, summed over <span class="arithmatex">\(k_3\)</span></td>
+</tr>
+<tr>
+<td>trispectrum</td>
+<td><span class="arithmatex">\(\hat{\mathbf p}_1, \hat{\mathbf p}_2, \hat{\mathbf p}_3\)</span></td>
+<td>the diagonal, <span class="arithmatex">\(\lvert\mathbf K\rvert\)</span></td>
+<td>the binned TSC sums, added over <span class="arithmatex">\(\lvert\mathbf K\rvert\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The free length is not lost: for given <span class="arithmatex">\(k_1\)</span> and <span class="arithmatex">\(k_2\)</span> it is fixed by the angle between the first
+two legs, which the multipoles resolve.</p>
+<h2 id="deconvolution">Deconvolution<a class="headerlink" href="#deconvolution" title="Permanent link">&para;</a></h2>
+<p>A multipole is meant to be a coefficient of a polyspectrum's angular dependence. The estimators
+compute sums over the grid's Fourier points, and on a grid those points sample directions
+unevenly, with the lattice's symmetry. So each sum responds a little to every multipole, not only
+its own. For one shell (or one configuration of shells), the expected sums are</p>
+<div class="arithmatex">\[
+\langle s_j \rangle = \sum_k R_{jk}\, c_k ,
+\]</div>
+<p>with <span class="arithmatex">\(c_k\)</span> the true multipoles and <span class="arithmatex">\(R\)</span> the <strong>response matrix</strong>: <span class="arithmatex">\(R_{jk}\)</span> is the average, over the
+grid's points, of the product of functions <span class="arithmatex">\(j\)</span> and <span class="arithmatex">\(k\)</span>. Evenly sampled directions would give the
+identity; the grid gives small off-diagonal entries. Deconvolving applies <span class="arithmatex">\(R^{-1}\)</span>, so that the
+multipoles are the coefficients themselves.</p>
+<p>The name is literal. A sum over a shell's grid points weights each direction by the grid's
+sampling, an <em>angular window</em>, and multiplying a function by a window convolves its harmonic
+coefficients, as multiplying a map by a mask convolves its Fourier coefficients. Deconvolution
+undoes that convolution.</p>
+<p><strong>An example.</strong> Power with no direction dependence has no anisotropic multipoles. On a <span class="arithmatex">\(32^3\)</span>
+grid, with multipoles up to degree 4:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">grid</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">FrequencyGrid</span><span class="p">((</span><span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">))</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">basis</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">HarmonicBasis</span><span class="p">(</span><span class="n">max_l</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">max_L</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">flat</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">rfftn_shape</span><span class="p">,</span> <span class="nb">complex</span><span class="p">)</span>  <span class="c1"># the same power in every direction</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">sums</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">MultipolePowerspectrum</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">basis</span><span class="p">)(</span><span class="n">flat</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">deconvolved</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">deconvolve</span><span class="p">(</span><span class="n">sums</span><span class="p">,</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">GridDeconvolution</span><span class="p">())</span>
+</code></pre></div>
+<p>On shell 10, relative to the monopole, the sums show degree-4 multipoles <code>l=(4,) L=4 m=0</code> at
+0.012 and <code>m=4</code> at 0.010: the cubic lattice's own symmetry (their ratio, <span class="arithmatex">\(\sqrt{5/7}\)</span>, is that
+of the cubic combination of degree-4 harmonics). The deconvolved sums show none, to rounding.</p>
+<p><strong>Where it applies.</strong></p>
+<ul>
+<li>Multipole power spectra and bispectra, and trispectra in the three-shell form; binned sums have
+  no multipoles to unmix. The one-shot functions take it as a keyword:
+  <code>cryospectra.powerspectrum(rfft, grid, basis=basis, deconvolution=cryospectra.GridDeconvolution())</code>.</li>
+<li>Degrees 1, 2, 3 and 5 are free of the lattice term (the quadrupole included), so for them the
+  correction is small; it matters for degrees the lattice's symmetry allows.</li>
+<li>Deconvolved multipoles describe the continuum, so <code>rotate_multipoles</code> applies to them for any
+  rotation; deconvolve first, then rotate.</li>
+<li>A configuration whose points are too few for the basis (a small shell, a high degree) gives a
+  nearly singular response, and its values are <code>nan</code> rather than amplified noise.</li>
+<li>The response is computed once per grid, basis and configuration; applying it is a small
+  solve per configuration.</li>
+</ul>
+<p>For unweighted sums and a flat spectrum, <span class="arithmatex">\(R\)</span> is PolyBin3D's Fisher matrix with discreteness
+included [4]: the same normalization, by another name.</p>
+<h2 id="parity-the-hand-of-a-map">Parity: the hand of a map<a class="headerlink" href="#parity-the-hand-of-a-map" title="Permanent link">&para;</a></h2>
+<p>A map and its mirror image have the same power spectrum, bispectrum and (parity-even) trispectrum:
+the lowest order that can tell them apart is four coefficients, through the <strong>triple product</strong> of
+three legs, <span class="arithmatex">\(\hat{\mathbf p}_1 \cdot (\hat{\mathbf p}_2 \times \hat{\mathbf p}_3)\)</span>, which changes
+sign under a mirror image [7]. Besides the parity-odd multipoles above, <code>cryospectra</code> computes a
+parity-odd TSC per bin of <span class="arithmatex">\(|\mathbf K|\)</span>, weighting each quadrilateral by</p>
+<div class="arithmatex">\[
+\omega = \begin{cases}
+\hat{\mathbf p}_1 \cdot (\hat{\mathbf p}_2 \times \hat{\mathbf p}_3) &amp; \text{in 3D} \\
+\hat{\mathbf p}_1 \times \hat{\mathbf p}_2 &amp; \text{in 2D}
+\end{cases} ,
+\qquad |\omega| \le 1 ,
+\]</div>
+<p>with directions in right-handed <span class="arithmatex">\(x, y, z\)</span>, <span class="arithmatex">\(x\)</span> along the last array axis, as in cryoJAX:</p>
+<div class="arithmatex">\[
+S^{-}_{ab} = \sum_{\square} F_a(\mathbf p_1)\, F_a(\mathbf p_2)\, F_b^*(\mathbf p_3)\, F_b^*(\mathbf p_4)\, \omega ,
+\]</div>
+<div class="arithmatex">\[
+\mathrm{TSC}^{-} = \frac{S^{-}_{ab}}{\sqrt{S_{aa}\, S_{bb}}} ,
+\]</div>
+<div class="arithmatex">\[
+\mathrm{TSC}^{-}_{c} = \frac{S^{-}_{ab}}{\sqrt{(S_{aa} - D_{aa})(S_{bb} - D_{bb})}} .
+\]</div>
+<p>The denominators are the TSC's, but the weight takes a leg from each map's pair map, so this is not
+the cosine of two objects of the same kind: it is a normalized polyspectrum rather than a shell
+correlation, and is not guaranteed to stay within <span class="arithmatex">\(\pm 1\)</span>. Quadrilaterals whose legs pair up have
+<span class="arithmatex">\(\omega = 0\)</span>, so the parity-odd sum has no disconnected part. (For a real map, <span class="arithmatex">\(S^-_{ab}\)</span> is purely
+imaginary in 3D and real in 2D; <code>cryospectra</code> reports that part, written <span class="arithmatex">\(S^-\)</span>.)</p>
+<p><strong>What it measures.</strong></p>
+<ul>
+<li><strong>One map with itself:</strong> <span class="arithmatex">\(\mathrm{TSC}^-\)</span> is the map's own hand, per <span class="arithmatex">\(|\mathbf K|\)</span> bin: zero for a
+  map that is symmetric under inversion (in 2D, under a mirror), and of opposite sign for its
+  mirror image. This is the direct handedness test.</li>
+<li><strong>Two maps:</strong> mirroring both changes the sign of <span class="arithmatex">\(\mathrm{TSC}^-\)</span> and leaves the TSC unchanged;
+  mirroring only one is a different comparison, not a sign change. It can depend on the order of
+  the maps.</li>
+<li><strong>It needs <span class="arithmatex">\(k_1 \ne k_2\)</span>.</strong> Swapping <span class="arithmatex">\(\mathbf p_1\)</span> and <span class="arithmatex">\(\mathbf p_2\)</span> reverses <span class="arithmatex">\(\omega\)</span> but not
+  <span class="arithmatex">\(F_a(\mathbf p_1) F_a(\mathbf p_2)\)</span>, so on two equal shells every quadrilateral cancels its swapped
+  partner, and the sum is exactly zero.</li>
+</ul>
+<p><code>BinnedTrispectrum(grid, ..., parity="both")</code> adds the parity-odd sum, at about three times the
+cost; <code>estimate_polyspectrum(sums, normalization="power", parity="odd")</code> reads <span class="arithmatex">\(\mathrm{TSC}^-\)</span>, and
+<code>estimate_polyspectrum(sums, parity="odd")</code> the parity-odd trispectrum in physical units. The
+parity-odd four-point function of galaxies is measured the same way [9, 10].</p>
+<h2 id="padding">Padding<a class="headerlink" href="#padding" title="Permanent link">&para;</a></h2>
+<p>Every statistic here averages products of Fourier coefficients over the configurations in a bin,
+and on a grid those configurations are a discrete sample of all orientations. For the FSC that
+sample is fine: the product of two coefficients varies slowly within a shell. Products of three or
+four coefficients of a compact structure oscillate much faster, and a box that just holds the
+structure samples them too coarsely: the values then depend on how the structure is oriented on
+the grid.</p>
+<p>For a structure and a modified copy, rotated together on the grid, the largest change in value
+is:</p>
+<table>
+<thead>
+<tr>
+<th>Box, relative to the structure</th>
+<th>FSC</th>
+<th>TSC</th>
+<th>Connected TSC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1×</td>
+<td>0.007</td>
+<td>0.11</td>
+<td>0.24</td>
+</tr>
+<tr>
+<td>2×</td>
+<td>0.004</td>
+<td>0.14</td>
+<td>0.19</td>
+</tr>
+<tr>
+<td>3×</td>
+<td>0.001</td>
+<td>0.015</td>
+<td>0.015</td>
+</tr>
+</tbody>
+</table>
+<p>A single map's own bispectrum and trispectrum behave the same way. So <strong>pad maps to about three
+times the structure's diameter</strong> before computing the TSC or higher-order spectra. Zero-padding in
+real space adds no information; it refines the sampling of frequencies. Pad every map the same way,
+and fix the shell width, <code>cryospectra.FrequencyGrid(shape, grid_spacing=..., shell_width=...)</code> (in
+cycles per voxel), since one-voxel shells get thinner in a larger box. Comparisons among maps of one
+ensemble, all in one frame, are consistent with each other even without padding; absolute values,
+and comparisons between maps oriented differently, need it.</p>
+<h2 id="the-polyspectra-in-full">The polyspectra in full<a class="headerlink" href="#the-polyspectra-in-full" title="Permanent link">&para;</a></h2>
+<p>The correlations above are built from sums that also give the polyspectra themselves, with
+physical units. <code>cryospectra</code> computes them for every configuration, in the two standard forms of the
+cosmology literature: <strong>binned</strong>, as PolyBin3D [4] and PolySpec [6] do, and in <strong>multipoles</strong>, as
+ENCORE [3] does. Below, <span class="arithmatex">\(N\)</span> is the number of voxels, <span class="arithmatex">\(\Delta x\)</span> their size and <span class="arithmatex">\(d\)</span> the dimension.</p>
+<p><strong>Several maps.</strong> Each leg can take a different map, giving a cross-polyspectrum.
+<code>BinnedBispectrum(grid, k1, k2, k3)(F_1, F_2, F_3)</code> puts one input on each leg. The trispectrum
+estimators take one input (every leg), two (map <span class="arithmatex">\(a\)</span>'s pair map against map <span class="arithmatex">\(b\)</span>'s, the default),
+or four, one per leg, <span class="arithmatex">\(F_1(\mathbf p_1) F_2(\mathbf p_2) F_3^*(\mathbf p_3) F_4^*(\mathbf p_4)\)</span>:
+inputs <span class="arithmatex">\((F_a, F_b, F_b, F_a)\)</span> give the cross TSC's sums. The disconnected parts follow the inputs: with
+<span class="arithmatex">\(C_{ij} = F_i F_j^*\)</span>, legs 3 and 4 pairing up with legs 1 and 2 give <span class="arithmatex">\(C_{13}(\mathbf p_1)
+C_{24}(\mathbf p_2)\)</span>, or <span class="arithmatex">\(C_{14}(\mathbf p_1) C_{23}(\mathbf p_2)\)</span> crosswise.</p>
+<p><strong>Binned bispectrum.</strong> Over the <span class="arithmatex">\(N_\triangle\)</span> triangles with sides in shells <span class="arithmatex">\(k_1\)</span>, <span class="arithmatex">\(k_2\)</span>, <span class="arithmatex">\(k_3\)</span> [5]:</p>
+<div class="arithmatex">\[
+B(k_1, k_2, k_3) = \frac{\Delta x^{2d}}{N\, N_\triangle}\, \mathrm{Re} \sum_{\triangle} F(\mathbf p_1)\, F(\mathbf p_2)\, F^*(\mathbf p_1 + \mathbf p_2) .
+\]</div>
+<p>Three side lengths fix a triangle up to rotation, so in 3D this misses no triangle shape.
+<code>BinnedBispectrum(grid, k1, k2, k3)</code> computes it; <code>FrequencyGrid.valid_shell_triplets</code> lists every
+triangle once, <span class="arithmatex">\(k_1 \le k_2 \le k_3\)</span>.</p>
+<p><strong>Binned trispectrum.</strong> With <span class="arithmatex">\(S\)</span> and <span class="arithmatex">\(D\)</span> the sums over quadrilaterals of the TSC section, for one
+map with itself (or two maps), on any configuration, and <span class="arithmatex">\(N_\square\)</span> the number of quadrilaterals:</p>
+<div class="arithmatex">\[
+T(k_1, k_2, k_3, k_4; |\mathbf K|) = \frac{\Delta x^{3d}}{N}\,\frac{S - D}{N_\square} ,
+\]</div>
+<div class="arithmatex">\[
+T^{-} = \frac{\Delta x^{3d}}{N}\, \frac{S^{-}}{N_\square} .
+\]</div>
+<p>Up to rotation, a quadrilateral has six degrees of freedom: its four sides, its two diagonals, and
+the sign of its triple product, its hand [7]. Binning resolves five lengths and adds over the
+second diagonal and the hand; the multipoles resolve those. <code>BinnedTrispectrum(grid, k1, k2, k3, k4)</code>
+computes it; <code>FrequencyGrid.valid_shell_quadruplets</code> lists each configuration once, as PolySpec
+does.</p>
+<p><strong>Trispectrum multipoles.</strong> For a single map's trispectrum, the minimal complete description fixes
+three legs and leaves the fourth free, since <span class="arithmatex">\(\mathbf p_4 = \mathbf p_1 + \mathbf p_2 - \mathbf p_3\)</span>
+follows from the others: three lengths and the multipoles of three angles. This is the form used by
+ENCORE [3], and the Fourier-space trispectrum is expanded the same way in [8]:</p>
+<div class="arithmatex">\[
+\zeta^{\Lambda}(k_1, k_2, k_3) = \sum_{\mathbf p_1, \mathbf p_2, \mathbf p_3} F(\mathbf p_1)\, F(\mathbf p_2)\, F^*(\mathbf p_3)\, F^*(\mathbf p_4)\, \mathcal P_{\Lambda}(\hat{\mathbf p}_1, \hat{\mathbf p}_2, \hat{\mathbf p}_3) ,
+\]</div>
+<p>over <span class="arithmatex">\(\mathbf p_i\)</span> on shell <span class="arithmatex">\(k_i\)</span>, with <span class="arithmatex">\(\mathbf K = \mathbf p_1 + \mathbf p_2 \neq 0\)</span> and the free leg
+<span class="arithmatex">\(\mathbf p_4 = \mathbf K - \mathbf p_3 \neq 0\)</span>.</p>
+<p><code>MultipoleTrispectrum(grid, k1, k2, k3)</code> computes it, for <span class="arithmatex">\(k_1 + k_2 + k_3\)</span> below Nyquist. (The
+TSC's multipoles fix the fourth leg's shell too, so that each map contributes a pair of shells.)
+Normalized by power, each map is divided by its own pair map's power over every <span class="arithmatex">\(\mathbf K\)</span> that
+pair map reaches: <span class="arithmatex">\(\sum_{\mathbf K} |Q_{aa}(\mathbf K)|^2\)</span> for map <span class="arithmatex">\(a\)</span> on <span class="arithmatex">\((k_1, k_2)\)</span>, and the same
+for map <span class="arithmatex">\(b\)</span> on <span class="arithmatex">\(k_3\)</span> and the free leg. The values stay bounded by 1 (Cauchy-Schwarz), and map
+<span class="arithmatex">\(b\)</span>'s sum, depending on <span class="arithmatex">\(k_3\)</span> alone, is computed once per shell.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Binned</th>
+<th>Multipoles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bispectrum</td>
+<td><code>BinnedBispectrum(grid, k1, k2, k3)</code>: three lengths</td>
+<td><code>MultipoleBispectrum(grid, k1, k2)</code>: two lengths, one angle</td>
+</tr>
+<tr>
+<td>Trispectrum</td>
+<td><code>BinnedTrispectrum(grid, k1, k2, k3, k4)</code>: five lengths</td>
+<td><code>MultipoleTrispectrum(grid, k1, k2, k3)</code>: three lengths, three angles</td>
+</tr>
+</tbody>
+</table>
+<h2 id="conventions">Conventions<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
+<p>These matter only when comparing values with other software.</p>
+<ul>
+<li><strong>Shells</strong> match <code>cryojax.ndimage</code>: shell <span class="arithmatex">\(s\)</span> is centred at <span class="arithmatex">\((s + 1)/L\)</span> cycles per voxel for a
+  box of <span class="arithmatex">\(L\)</span> voxels per side. <code>FrequencyGrid.shell_centres</code> gives them in inverse angstroms.</li>
+<li><strong>Units.</strong> Polyspectra are scaled by the voxel size, so that their values do not depend on the
+  box size or sampling: <span class="arithmatex">\(P\)</span> is in Å³, <span class="arithmatex">\(B\)</span> in Å⁶ and <span class="arithmatex">\(T\)</span> in Å⁹ for volumes. (Each is the average
+  product of coefficients times <span class="arithmatex">\(\Delta x^{(n-1)d} / N\)</span>, for an <span class="arithmatex">\(n\)</span>-coefficient spectrum in <span class="arithmatex">\(d\)</span>
+  dimensions, voxel size <span class="arithmatex">\(\Delta x\)</span> and <span class="arithmatex">\(N\)</span> voxels.) Correlations are unitless.</li>
+<li><strong>Cosmology codes.</strong> The same statistics are standard in cosmology, where <code>cryospectra</code>'s binned
+  polyspectra match the idealized estimators of PolyBin3D exactly. Its wavenumbers are <span class="arithmatex">\(2\pi\)</span>
+  times <code>cryospectra</code>'s.</li>
+</ul>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<p>From the cosmology literature:</p>
+<ol>
+<li>R. N. Cahn and Z. Slepian, "Isotropic N-point basis functions and their properties,"
+   J. Phys. A 56, 325204 (2023).</li>
+<li>O. H. E. Philcox and Z. Slepian, "Efficient computation of N-point correlation functions in D
+   dimensions," PNAS 119, e2111366119 (2022).</li>
+<li>O. H. E. Philcox et al., "ENCORE: an <span class="arithmatex">\(O(N_g^2)\)</span> estimator for galaxy N-point correlation
+   functions," MNRAS (2021).</li>
+<li>O. H. E. Philcox and T. Flöss, "PolyBin3D: a suite of optimal and efficient power spectrum and
+   bispectrum estimators for large-scale structure," arXiv:2404.07249.</li>
+<li>M. Bucher, B. van Tent and C. S. Carvalho, "Detecting bispectral acoustic oscillations from
+   inflation using a new flexible estimator," MNRAS (2010): the binned bispectrum estimator.</li>
+<li>O. H. E. Philcox, "Optimal estimation of the binned mask-free power spectrum, bispectrum, and
+   trispectrum on the full sky: scalar edition," arXiv:2303.08828 (2023): the binned trispectrum
+   and its configurations (the PolySpec code).</li>
+<li>W. R. Coulton, O. H. E. Philcox and F. Villaescusa-Navarro, "Signatures of a parity-violating
+   universe," Phys. Rev. D 109, 023531 (2024), arXiv:2306.11782: the trispectrum's six magnitudes
+   and the triple product, and why the trispectrum is the lowest-order statistic with a hand.</li>
+<li>W. Ortolá Leonard and Z. Slepian, "Optimal estimator for the trispectrum amplitude given a model
+   in the isotropic basis," arXiv:2612.17301 (2026): the Fourier-space trispectrum in the isotropic
+   basis, computed from products of harmonic-filtered fields.</li>
+<li>O. H. E. Philcox, "Probing parity violation with the four-point correlation function of BOSS
+   galaxies," Phys. Rev. D 106, 063501 (2022), arXiv:2206.04227.</li>
+<li>J. Hou, Z. Slepian and R. N. Cahn, "Measurement of parity-odd modes in the large-scale 4-point
+    correlation function of SDSS BOSS DR12 CMASS and LOWZ galaxies," MNRAS 522, 5701 (2023),
+    arXiv:2206.03625.</li>
+</ol>
+<p>From angular-momentum theory and cosmology (rotating multipoles):</p>
+<ol>
+<li>D. A. Varshalovich, A. N. Moskalev and V. K. Khersonskii, <em>Quantum Theory of Angular Momentum</em>
+    (World Scientific, Singapore, 1988), doi:10.1142/0270: coupling, recoupling, and the bipolar and
+    tripolar spherical harmonics.</li>
+<li>A. R. Edmonds, <em>Angular Momentum in Quantum Mechanics</em> (Princeton University Press, 1957).</li>
+<li>J. Ivanic and K. Ruedenberg, "Rotation matrices for real spherical harmonics. Direct
+    determination by recursion," J. Phys. Chem. 100, 6342-6347 (1996), doi:10.1021/jp953350u;
+    erratum, J. Phys. Chem. A 102, 9099-9100 (1998).</li>
+<li>M. A. Blanco, M. Flórez and M. Bermejo, "Evaluation of the rotation matrices in the basis of real
+    spherical harmonics," J. Mol. Struct. (THEOCHEM) 419, 19-27 (1997),
+    doi:10.1016/S0166-1280(97)00185-1.</li>
+<li>K. Yamamoto, M. Nakamichi, A. Kamino, B. A. Bassett and H. Nishioka, "A measurement of the
+    quadrupole power spectrum in the clustering of the 2dF QSO survey," PASJ 58, 93-102 (2006),
+    doi:10.1093/pasj/58.1.93.</li>
+<li>N. S. Sugiyama, S. Saito, F. Beutler and H.-J. Seo, "A complete FFT-based decomposition formalism
+    for the redshift-space bispectrum," MNRAS 484, 364-384 (2019), doi:10.1093/mnras/sty3249.</li>
+</ol>
+<p>From cryo-EM:</p>
+<ol>
+<li>Y. Z. Tan, P. R. Baldwin, J. H. Davis, J. R. Williamson, C. S. Potter, B. Carragher and
+    D. Lyumkis, "Addressing preferred specimen orientation in single-particle cryo-EM through
+    tilting," Nat. Methods 14, 793-796 (2017), doi:10.1038/nmeth.4347: the 3D FSC.</li>
+<li>S. A. Fromm, T. A. M. Bharat, A. J. Jakobi, W. J. H. Hagen and C. Sachse, "Seeing tobacco
+    mosaic virus through direct electron detectors," J. Struct. Biol. 189, 87-97 (2015): the TMV
+    structure in the multipoles example.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./.." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Home
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../examples/polyspectra/" class="md-footer__link md-footer__link--next" aria-label="Next: Polyspectra and higher-order shell correlations">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Polyspectra and higher-order shell correlations
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Michael O'Brien. Licensed under the GNU AGPL-3.0.
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","navigation.footer","navigation.sections","navigation.top","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

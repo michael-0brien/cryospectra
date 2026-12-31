@@ -1,0 +1,10 @@
+/* The [source] link beside each API heading: small and quiet. */
+a.cryospectra-source {
+  font-size: 0.7em;
+  font-weight: normal;
+  margin-left: 0.4em;
+  opacity: 0.75;
+}
+a.cryospectra-source:hover {
+  opacity: 1;
+}
