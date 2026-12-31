@@ -1,0 +1,18 @@
+{% extends "_base/class.html.jinja" %}
+
+{% block heading scoped %}
+  {{ super() }}
+  {%- set url = class.extra.cryospectra_docs.url -%}
+  {%- if url %} <a class="cryospectra-source" href="{{ url }}">[source]</a>{% endif -%}
+{% endblock heading %}
+
+{#- Functions that take this class as their first argument: see docs/_griffe/cryospectra_docs.py. -#}
+{% block docstring scoped %}
+  {{ super() }}
+  {%- set links = class.extra.cryospectra_docs.read_with -%}
+  {%- if links %}
+    <p class="cryospectra-read-with"><strong>Read with:</strong>
+      {% for link in links %}<a href="{{ link.href }}"><code>{{ link.name }}</code></a>{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+  {%- endif %}
+{% endblock docstring %}

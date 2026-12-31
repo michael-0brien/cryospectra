@@ -1,0 +1,114 @@
+[project]
+name = "cryospectra"
+dynamic = ["version"]  # from the git tag (hatch-vcs): see RELEASING.md
+description = "Higher-order Fourier statistics for cryo-EM in JAX: polyspectra and shell correlations beyond the FSC."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Michael O'Brien", email = "michaelobrien@g.harvard.edu" }]
+license = { file = "LICENSE" }
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "License :: OSI Approved :: GNU Affero General Public License v3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+keywords = [
+    "cryo-EM",
+    "cryo-electron microscopy",
+    "single-particle analysis",
+    "structural biology",
+    "Fourier shell correlation",
+    "FSC",
+    "polyspectra",
+    "bispectrum",
+    "trispectrum",
+    "higher-order statistics",
+    "heterogeneity",
+    "jax",
+    "equinox",
+    "cryojax",
+]
+dependencies = [
+    "jax>=0.10",
+    "equinox>=0.13",
+    "jaxtyping>=0.2.30",
+    "numpy>=1.24",
+]
+
+[project.urls]
+Documentation = "https://michael-0brien.github.io/cryospectra/"
+Source = "https://github.com/michael-0brien/cryospectra"
+Issues = "https://github.com/michael-0brien/cryospectra/issues"
+
+[project.optional-dependencies]
+test = ["pytest", "scipy"]
+# development tools used by CI
+dev = ["ruff", "pyright"]
+# `TritonKernels`: the multipole contraction as Triton kernels, on CUDA GPUs
+triton-kernels = ["jax-triton>=0.5"]
+# building the documentation: Zensical, API pages from docstrings, and the example notebooks
+# (scikit-learn: the ensemble notebook's clustering)
+docs = [
+    "zensical",
+    "mkdocstrings-python",
+    "jupytext",  # the examples are percent-format scripts
+    "nbformat",
+    "nbconvert",
+    "nbclient",
+    "ipykernel",
+    "matplotlib",
+    "scikit-learn>=1.3",
+    "mmdf>=0.7",  # the examples fetch atomic models from the PDB
+    "cryojax",  # and simulate maps from them
+    "optax",  # the gradients example optimizes with L-BFGS
+]
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+fallback_version = "0.0.0"  # outside a git checkout with tags
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cryospectra"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "validation: statistical checks against known polyspectra, invariances and calibration, and the slow 3D brute-force contracts (run alone with -m validation; skip with -m 'not validation')",
+    "gpu: the heaviest tests, such as the slowest 3D brute-force comparisons; run only where JAX has a GPU, so CI skips them",
+]
+
+[tool.ruff]
+extend-exclude = ["docs/examples/*.ipynb"]  # generated from the scripts
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = [
+    "E731",  # small named lambdas in tests and formula tables
+    "E741",  # `l` is the standard name for an angular order
+    "F722",  # jaxtyping shape annotations such as Float[Array, "n_bins"]
+]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+lines-after-imports = 2
+known-first-party = ["cryospectra"]
+
+[tool.pyright]
+include = ["src"]
+reportMissingImports = false
+
+[tool.ruff.lint.per-file-ignores]
+"docs/examples/*.py" = ["E501", "B905", "E731"]  # literate scripts: prose and equations in comments, plotting helpers

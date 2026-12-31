@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+.env
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+.ipynb_checkpoints/
+
+# Documentation: the built site, and pages generated from the notebooks
+site/
+.cache/
+docs/examples/*.md
+docs/examples/*_files/
+
+# Data and editors
+*.mrc
+*.map
+.DS_Store
+.vscode/
+.idea/
+docs/examples/*.ipynb

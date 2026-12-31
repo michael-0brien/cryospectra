@@ -1,0 +1,97 @@
+# Documentation site for cryospectra, built with Zensical (https://zensical.org).
+#
+#   python scripts/convert_notebooks.py   # executed notebooks -> Markdown pages
+#   zensical serve                        # preview at http://localhost:8000
+#   zensical build --clean                # static site in site/
+
+[project]
+site_name = "cryospectra"
+site_url = "https://michael-0brien.github.io/cryospectra/"
+repo_url = "https://github.com/michael-0brien/cryospectra"
+repo_name = "michael-0brien/cryospectra"
+copyright = "Copyright &copy; 2026 Michael O'Brien. Licensed under the GNU AGPL-3.0."
+site_description = "Higher-order Fourier statistics for cryo-EM in JAX: polyspectra and shell correlations beyond the FSC."
+docs_dir = "docs"
+site_dir = "site"
+nav = [
+  { "Home" = "index.md" },
+  { "The statistics" = "statistics.md" },
+  { "Examples" = [
+    { "Introduction" = [
+      { "Polyspectra and higher-order shell correlations" = "examples/polyspectra.md" },
+      { "Multipoles: angular decompositions of polyspectra" = "examples/multipoles.md" },
+      { "Gradients and JAX transformations" = "examples/gradients.md" },
+    ] },
+    { "Applications" = [
+      { "Organizing an ensemble of maps" = "examples/ensemble.md" },
+      { "Parity-odd polyspectra: the hand of a map" = "examples/parity.md" },
+    ] },
+  ] },
+  { "API" = [
+    { "Functions" = "api/functions.md" },
+    { "FrequencyGrid" = "api/grid.md" },
+    { "HarmonicBasis and rotate_multipoles" = "api/basis.md" },
+    { "Estimators and sums" = "api/estimators.md" },
+    { "Reading and combining sums" = "api/readers.md" },
+  ] },
+]
+extra_css = ["stylesheets/cryospectra.css"]
+extra_javascript = [
+  "javascripts/mathjax.js",
+  "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}
+
+[project.plugins.mkdocstrings]
+custom_templates = "docs/_griffe/templates"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+docstring_options = { returns_named_value = false }   # a Returns paragraph is a description
+show_root_heading = true
+show_source = false
+show_signature_annotations = true
+separate_signature = true
+members_order = "source"
+heading_level = 3
+show_bases = false       # no base classes: ours are abstract or eqx.Module, and only confuse
+show_overloads = false   # typing overloads exist for static types, not for readers
+merge_init_into_class = true   # a class's heading shows its constructor's signature
+extensions = [
+  { "docs/_griffe/cryospectra_docs.py" = { repo_url = "https://github.com/michael-0brien/cryospectra", docs_dir = "docs" } },
+]

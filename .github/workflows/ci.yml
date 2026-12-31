@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # every supported Python; JAX 0.10 is the newest on 3.11, JAX 0.12 from 3.12 on
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Install cryospectra with its test and development tools
+        run: |
+          uv venv --python ${{ matrix.python-version }}
+          uv pip install -e ".[test,dev]"
+      - name: Lint and formatting
+        run: |
+          uv run --no-sync ruff check src tests scripts docs/_griffe
+          uv run --no-sync ruff format --check src tests scripts docs/_griffe
+      - name: Type checking
+        run: uv run --no-sync pyright src
+      - name: Tests
+        run: uv run --no-sync pytest --durations=15
+
+  docs:
+    name: documentation builds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Install cryospectra with the documentation tools
+        run: |
+          uv venv --python 3.12
+          uv pip install -e ".[docs]"
+      - name: Convert the example notebooks and build the site
+        run: |
+          uv run --no-sync python scripts/convert_notebooks.py
+          uv run --no-sync zensical build --clean

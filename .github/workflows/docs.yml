@@ -1,0 +1,31 @@
+name: Documentation
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Install cryospectra with the documentation tools
+        run: |
+          uv venv --python 3.12
+          uv pip install -e ".[docs]"
+      - name: Build the site
+        run: |
+          uv run --no-sync python scripts/convert_notebooks.py
+          uv run --no-sync zensical build --clean
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
