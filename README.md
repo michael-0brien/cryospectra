@@ -64,8 +64,6 @@ Every function works with `jax.jit`, `jax.vmap` and `jax.grad`.
 
 ## Citation
 
-`cryospectra`'s citation, with its Zenodo DOI, will be added here on its first release.
-
 `cryospectra` adapts statistics and methods from the cosmology literature; please cite the works
 you use:
 
@@ -87,13 +85,14 @@ you use:
 
 ## Contributing
 
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome: see
+[CONTRIBUTING.md](https://github.com/michael-0brien/cryospectra/blob/main/CONTRIBUTING.md).
 
 ## License
 
 Copyright © 2026 Michael O'Brien.
 
 `cryospectra` is free software: you can redistribute it and/or modify it under the terms of the
-[GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). Its shell and frequency
-conventions are adapted from [cryoJAX](https://github.com/michael-0brien/cryojax), which is also
-licensed under the AGPL-3.0.
+[GNU Affero General Public License, version 3](https://github.com/michael-0brien/cryospectra/blob/main/LICENSE)
+(AGPL-3.0). Its shell and frequency conventions are adapted from
+[cryoJAX](https://github.com/michael-0brien/cryojax), which is also licensed under the AGPL-3.0.
