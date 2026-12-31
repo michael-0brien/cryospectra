@@ -208,7 +208,7 @@ describes that map:
   shells $k_1$ and $k_2$ combines into its detail on $k_3$, at most 1;
 - **multipole coefficients**, each multipole relative to the monopole's self sums (below);
 - **the parity-odd trispectrum**, a measure of handedness ([Parity](#parity-the-hand-of-a-map));
-- **trispectra off the diagonal**.
+- **cross-trispectra off the diagonal**.
 
 Both normalizations come from the same sums, so choosing one costs nothing.
 
@@ -231,22 +231,22 @@ In 2D it is the real form [2]: $\sqrt 2 \cos$ and $\sqrt 2 \sin$ of
 $m_1 \theta_1 + m_2 \theta_2 + m_3 \theta_3$, with $m_1 + m_2 + m_3 = 0$. The $(0, 0, 0)$
 multipole, the **monopole**, weights every quadrilateral equally.
 
-**TSC multipoles.** Each quadrilateral of the TSC is weighted by $\mathcal P_\Lambda$, with
-$\Lambda = (\ell_1, \ell_2, \ell_3)$, and every
-multipole is normalized by the monopole's sums of each map with itself, the only ones that are
-always positive:
+**Multipoles of two maps.** Each quadrilateral of the TSC is weighted by $\mathcal P_\Lambda$,
+with $\Lambda = (\ell_1, \ell_2, \ell_3)$, and every multipole is normalized by the monopole's
+sums of each map with itself, the only ones that are always positive:
 
 $$
 \zeta^{\Lambda}_{xy} = \sum_{\square} F_x(\mathbf p_1)\, F_x(\mathbf p_2)\, F_y^*(\mathbf p_3)\, F_y^*(\mathbf p_4)\, \mathcal P_{\Lambda}(\hat{\mathbf p}_1, \hat{\mathbf p}_2, \hat{\mathbf p}_3) ,
 $$
 
 $$
-\mathrm{TSC}^{\Lambda}_c = \frac{\mathrm{Re}\,(\zeta^{\Lambda}_{ab} - D^{\Lambda}_{ab})}
+\hat\zeta^{\Lambda}_c = \frac{\mathrm{Re}\,(\zeta^{\Lambda}_{ab} - D^{\Lambda}_{ab})}
 {\sqrt{(\zeta^{000}_{aa} - D^{000}_{aa})(\zeta^{000}_{bb} - D^{000}_{bb})}} ,
 $$
 
 with the sum over the same quadrilaterals as the TSC, every $|\mathbf K|$ included. The monopole is
-the TSC added over every $|\mathbf K|$.
+the TSC added over every $|\mathbf K|$; the other multipoles are coefficients, not shell
+correlations, since their weights take both signs.
 
 **Computing them.** Multipole statistics take a **`HarmonicBasis`**, which holds the basis functions:
 
@@ -405,7 +405,7 @@ for the multipole estimators. The multipole estimators leave one length free, su
 | --- | --- | --- | --- |
 | power spectrum | $\hat{\mathbf p}$ | none | the binned power spectrum |
 | bispectrum | $\hat{\mathbf p}_1, \hat{\mathbf p}_2$ | the third leg, $\lvert\mathbf p_3\rvert$ | the binned bispectrum, summed over $k_3$ |
-| trispectrum | $\hat{\mathbf p}_1, \hat{\mathbf p}_2, \hat{\mathbf p}_3$ | the diagonal, $\lvert\mathbf K\rvert$ | the binned TSC sums, added over $\lvert\mathbf K\rvert$ |
+| trispectrum | $\hat{\mathbf p}_1, \hat{\mathbf p}_2, \hat{\mathbf p}_3$ | the diagonal, $\lvert\mathbf K\rvert$ | the binned trispectrum sums, added over $\lvert\mathbf K\rvert$ |
 
 The free length is not lost: for given $k_1$ and $k_2$ it is fixed by the angle between the first
 two legs, which the multipoles resolve.
@@ -612,8 +612,9 @@ $$
 over $\mathbf p_i$ on shell $k_i$, with $\mathbf K = \mathbf p_1 + \mathbf p_2 \neq 0$ and the free leg
 $\mathbf p_4 = \mathbf K - \mathbf p_3 \neq 0$.
 
-`MultipoleTrispectrum(grid, k1, k2, k3)` computes it, for $k_1 + k_2 + k_3$ below Nyquist. (The
-TSC's multipoles fix the fourth leg's shell too, so that each map contributes a pair of shells.)
+`MultipoleTrispectrum(grid, k1, k2, k3)` computes it, for $k_1 + k_2 + k_3$ below Nyquist. (Given
+two shells, as for the TSC, the fourth leg's shell is fixed too, so that each map contributes a
+pair of shells.)
 Normalized by power, each map is divided by its own pair map's power over every $\mathbf K$ that
 pair map reaches: $\sum_{\mathbf K} |Q_{aa}(\mathbf K)|^2$ for map $a$ on $(k_1, k_2)$, and the same
 for map $b$ on $k_3$ and the free leg. The values stay bounded by 1 (Cauchy-Schwarz), and map

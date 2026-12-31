@@ -265,7 +265,7 @@ def compute_powerspectrum_multipole_sums(
 
 def fsc_multipoles(sums: MultipolePowerspectrumSums) -> Float[Array, "*batch n_shells n"]:
     """Each multipole of the cross power, divided by the monopole's self sums: the monopole is
-    the FSC, as for the TSC multipoles."""
+    the FSC, as the trispectrum's monopole is the TSC."""
     return safe_correlation(sums.cross, sums.self_1[..., :1], sums.self_2[..., :1])
 
 
