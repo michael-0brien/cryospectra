@@ -417,29 +417,35 @@ axs[2].set(
 # direction is a point on the sphere, and the functions are the spherical harmonics $Y_{\ell m}$, with
 # degree $\ell$ and $2\ell + 1$ functions per degree [11]:
 #
-# - **The power spectrum** (one leg) on a shell:
+# **The power spectrum** (one leg) on a shell:
+#
 # $$
 # P(k, \hat{\mathbf p}) = \sum_{\ell m} P_{\ell m}(k)\, Y_{\ell m}(\hat{\mathbf p}) .
 # $$
+#
 # These are all orientational: rotating the map mixes the $2\ell + 1$ coefficients of each degree.
 #
-# - **The bispectrum** (two legs). Its dependence on the angle between the legs is a Legendre
+# **The bispectrum** (two legs). Its dependence on the angle between the legs is a Legendre
 # series,
+#
 # $$
 # B(k_1, k_2; \hat{\mathbf p}_1 \cdot \hat{\mathbf p}_2) = \sum_\ell B_\ell(k_1, k_2)\, \sqrt{2\ell + 1}\,
 # P_\ell(\hat{\mathbf p}_1 \cdot \hat{\mathbf p}_2) ,
 # $$
+#
 # the **isotropic** multipoles, which do not change when the map is rotated. Its full dependence on
 # both directions couples the legs' harmonics to a total degree $L$, the **rotation degree**:
+#
 # $$
 # \big\{ Y_{\ell_1}(\hat{\mathbf p}_1) \otimes Y_{\ell_2}(\hat{\mathbf p}_2) \big\}_{L M}
 # = \sum_{m_1 m_2} \langle \ell_1 m_1 \ell_2 m_2 | L M \rangle\, Y_{\ell_1 m_1}(\hat{\mathbf p}_1)\, Y_{\ell_2 m_2}(\hat{\mathbf p}_2) ,
 # $$
+#
 # with Clebsch–Gordan coefficients $\langle \cdot | \cdot \rangle$. $L = 0$ gives the isotropic
 # multipoles; $L > 0$ the **rotating** ones, whose $2L + 1$ functions turn into each other under a
 # rotation, as cosmology's anisotropic multipoles do about a line of sight [15, 16].
 #
-# - **The trispectrum** (three independent legs, the fourth fixed by
+# **The trispectrum** (three independent legs, the fourth fixed by
 # $\mathbf p_4 = \mathbf K - \mathbf p_3$) couples three legs' harmonics, first legs 1 and 2, then
 # leg 3. With $L = 0$ these are the isotropic basis functions of Cahn and Slepian [1], functions of
 # the quadrilateral's shape alone.
