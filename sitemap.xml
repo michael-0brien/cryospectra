@@ -4,10 +4,13 @@
         <loc>https://michael-0brien.github.io/cryospectra/</loc>
       </url>
       <url>
-        <loc>https://michael-0brien.github.io/cryospectra/api/basis/</loc>
+        <loc>https://michael-0brien.github.io/cryospectra/api/deconvolution/</loc>
       </url>
       <url>
         <loc>https://michael-0brien.github.io/cryospectra/api/estimators/</loc>
+      </url>
+      <url>
+        <loc>https://michael-0brien.github.io/cryospectra/api/execution/</loc>
       </url>
       <url>
         <loc>https://michael-0brien.github.io/cryospectra/api/functions/</loc>
@@ -16,7 +19,10 @@
         <loc>https://michael-0brien.github.io/cryospectra/api/grid/</loc>
       </url>
       <url>
-        <loc>https://michael-0brien.github.io/cryospectra/api/readers/</loc>
+        <loc>https://michael-0brien.github.io/cryospectra/api/multipoles/</loc>
+      </url>
+      <url>
+        <loc>https://michael-0brien.github.io/cryospectra/api/sums/</loc>
       </url>
       <url>
         <loc>https://michael-0brien.github.io/cryospectra/examples/ensemble/</loc>

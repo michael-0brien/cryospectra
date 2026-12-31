@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="./assets/images/favicon.png">
+      <link rel="icon" href="./assets/favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
@@ -104,7 +104,7 @@
     <a href="" title="cryospectra" class="md-header__button md-logo" aria-label="cryospectra" data-md-component="logo">
       
   
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8 8 8 0 0 1-8-8 8 8 0 0 1 8-8m0 2a6 6 0 0 0-6 6 6 6 0 0 0 6 6 6 6 0 0 0 6-6 6 6 0 0 0-6-6m0 2a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4"/></svg>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -215,7 +215,7 @@
     <a href="" title="cryospectra" class="md-nav__button md-logo" aria-label="cryospectra" data-md-component="logo">
       
   
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8 8 8 0 0 1-8-8 8 8 0 0 1 8-8m0 2a6 6 0 0 0-6 6 6 6 0 0 0 6 6 6 6 0 0 0 6-6 6 6 0 0 0-6-6m0 2a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4"/></svg>
 
     </a>
     cryospectra
@@ -811,34 +811,7 @@
   <span class="md-ellipsis">
     
   
-  FrequencyGrid
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./api/basis/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  HarmonicBasis and rotate_multipoles
+  Frequency grid
 
     
   </span>
@@ -865,7 +838,7 @@
   <span class="md-ellipsis">
     
   
-  Estimators and sums
+  Estimators
 
     
   </span>
@@ -885,14 +858,95 @@
   
   
     <li class="md-nav__item">
-      <a href="./api/readers/" class="md-nav__link">
+      <a href="./api/sums/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Reading and combining sums
+  Sums
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/multipoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Multipoles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/deconvolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deconvolution
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Execution options
 
     
   </span>
@@ -1099,44 +1153,22 @@ first, following the <a href="https://docs.jax.dev/en/latest/installation.html">
 On an NVIDIA GPU, <code>pip install "cryospectra[triton]"</code> adds optional Triton kernels for
 the multipole estimators.</p>
 <h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<p>Start from two aligned maps of the same box size, such as half-maps. <code>cryospectra</code>'s functions
-take each map's Fourier transform as returned by <code>rfftn</code> (its <strong>rfft</strong>) and a <code>FrequencyGrid</code>,
-which holds the box, the voxel size and the <strong>resolution shells</strong>: the FSC's bins, numbered from
-0 at low frequency. Here the maps are read with <a href="https://github.com/ccpem/mrcfile">mrcfile</a>.</p>
+<p>Every function takes each map's Fourier transform as returned by <code>jnp.fft.rfftn</code> and a
+<code>FrequencyGrid</code>, which holds the box, the voxel size and the <strong>resolution shells</strong>: the FSC's
+bins, numbered from 0 at low frequency.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mrcfile</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">cryospectra</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">with</span> <span class="n">mrcfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"half_map_1.mrc"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">map_1</span><span class="p">,</span> <span class="n">voxel_size</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">voxel_size</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">with</span> <span class="n">mrcfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"half_map_2.mrc"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">map_2</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">grid</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">FrequencyGrid</span><span class="p">(</span><span class="n">map_1</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">grid_spacing</span><span class="o">=</span><span class="n">voxel_size</span><span class="p">)</span>   <span class="c1"># voxel size in Å</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">fsc</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">fsc</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftn</span><span class="p">(</span><span class="n">map_1</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftn</span><span class="p">(</span><span class="n">map_2</span><span class="p">),</span> <span class="n">grid</span><span class="p">)</span>  <span class="c1"># the usual FSC curve</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">frequency</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">shell_centres</span><span class="p">()</span>   <span class="c1"># each shell's spatial frequency, in 1/Å</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">cryospectra</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">grid</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">FrequencyGrid</span><span class="p">(</span><span class="n">map_1</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">grid_spacing</span><span class="o">=</span><span class="n">voxel_size</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">rfft_1</span><span class="p">,</span> <span class="n">rfft_2</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftn</span><span class="p">(</span><span class="n">map_1</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftn</span><span class="p">(</span><span class="n">map_2</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">power</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">powerspectrum</span><span class="p">(</span><span class="n">rfft_1</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span>             <span class="c1"># one value per shell</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">fsc</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">fsc</span><span class="p">(</span><span class="n">rfft_1</span><span class="p">,</span> <span class="n">rfft_2</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span>                 <span class="c1"># one value per shell</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">bispectrum</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">bispectrum</span><span class="p">(</span><span class="n">rfft_1</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>  <span class="c1"># on shells 2, 3 and 4</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">tsc</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">tsc</span><span class="p">(</span><span class="n">rfft_1</span><span class="p">,</span> <span class="n">rfft_2</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>           <span class="c1"># one value per |K| bin</span>
 </code></pre></div>
-<p>The TSC compares the maps two resolution shells at a time: for shells <span class="arithmatex">\((k_1, k_2)\)</span>, it is the FSC
-between the two maps' <strong>pair maps</strong>, each map band-pass filtered to <span class="arithmatex">\(k_1\)</span> times the same map
-filtered to <span class="arithmatex">\(k_2\)</span>, with one value per scale of comparison <span class="arithmatex">\(|\mathbf K|\)</span>. Higher-order statistics
-need room around the structure, so pad the maps first, to about three times its diameter (see
-<a href="statistics/#padding">Padding</a>), keeping the unpadded box's shells:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">box</span><span class="p">,</span> <span class="n">diameter</span> <span class="o">=</span> <span class="n">map_1</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">64</span>     <span class="c1"># the structure's diameter, in voxels</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">size</span> <span class="o">=</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">diameter</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">pad</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">pad</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="p">[((</span><span class="n">size</span> <span class="o">-</span> <span class="n">n</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">size</span> <span class="o">-</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">shape</span><span class="p">])</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">padded_grid</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">FrequencyGrid</span><span class="p">((</span><span class="n">size</span><span class="p">,)</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="n">grid_spacing</span><span class="o">=</span><span class="n">voxel_size</span><span class="p">,</span> <span class="n">shell_width</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="n">box</span><span class="p">)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">rfft_1</span><span class="p">,</span> <span class="n">rfft_2</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftn</span><span class="p">(</span><span class="n">pad</span><span class="p">(</span><span class="n">map_1</span><span class="p">)),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">rfftn</span><span class="p">(</span><span class="n">pad</span><span class="p">(</span><span class="n">map_2</span><span class="p">))</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">shell_1</span><span class="p">,</span> <span class="n">shell_2</span> <span class="o">=</span> <span class="n">padded_grid</span><span class="o">.</span><span class="n">valid_shell_pairs</span><span class="p">(</span><span class="n">first_shell</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># the pairs this box allows</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">tsc</span> <span class="o">=</span> <span class="n">cryospectra</span><span class="o">.</span><span class="n">tsc</span><span class="p">(</span><span class="n">rfft_1</span><span class="p">,</span> <span class="n">rfft_2</span><span class="p">,</span> <span class="n">padded_grid</span><span class="p">,</span> <span class="n">shell_1</span><span class="p">,</span> <span class="n">shell_2</span><span class="p">,</span> <span class="n">connected</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># one row per pair of shells, one column per bin of |K|; nan where a pair cannot reach a bin</span>
-</code></pre></div>
+<p>Higher-order statistics need room around the structure: pad the maps to about three times its
+diameter first (see <a href="statistics/#padding">Padding</a>).</p>
 <h2 id="which-statistic">Which statistic?<a class="headerlink" href="#which-statistic" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1175,11 +1207,13 @@ need room around the structure, so pad the maps first, to about three times its 
 <h2 id="with-jax">With JAX<a class="headerlink" href="#with-jax" title="Permanent link">&para;</a></h2>
 <p><code>cryospectra</code> is written in <a href="https://docs.jax.dev">JAX</a> and composes with it:</p>
 <ul>
-<li><strong><code>jax.jit</code> and <code>equinox.filter_jit</code>:</strong> frequency grids and estimators can be closed over or
-  passed as arguments.</li>
-<li><strong><code>jax.vmap</code></strong> over batches of maps, and <strong>sharding</strong> of stacks of maps across devices.</li>
-<li><strong><code>jax.grad</code></strong> with respect to the maps. Gradients stay finite where some values are undefined
-  (<code>nan</code>, such as <span class="arithmatex">\(|\mathbf K|\)</span> bins that a pair of shells cannot reach).</li>
+<li><strong>Transformations:</strong> <code>jax.jit</code>, <code>jax.vmap</code>, <code>jax.grad</code> and <code>jax.value_and_grad</code>, and their
+  Equinox analogs <code>equinox.filter_jit</code>, <code>equinox.filter_vmap</code>, <code>equinox.filter_grad</code> and
+  <code>equinox.filter_value_and_grad</code>. Frequency grids and estimators are Equinox modules: close over
+  them, or pass them as arguments to the <code>filter_*</code> transformations.</li>
+<li><strong><code>vmap</code></strong> over batches of maps, and <strong>sharding</strong> of stacks of maps across devices.</li>
+<li><strong>Gradients</strong> with respect to the maps stay finite where some values are undefined (<code>nan</code>, such
+  as <span class="arithmatex">\(|\mathbf K|\)</span> bins that a pair of shells cannot reach).</li>
 <li><strong>Shells</strong> decide the structure of the computation, so they must be concrete: Python ints or
   tuples (static under <code>equinox.filter_jit</code>), or arrays from outside the transformed function.</li>
 </ul>

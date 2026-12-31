@@ -384,7 +384,7 @@ plt.tight_layout()
 # Every statistic in this notebook comes from an estimator's sums, computed with FFTs as in the
 # binned polyspectrum estimators of cosmology [4-6], and read either as shell correlations
 # (`correlate_shells`) or as polyspectra (`estimate_polyspectrum`); see
-# [Reading and combining sums](../api/readers.md).
+# [Sums](../api/sums.md).
 #
 # ## References
 #

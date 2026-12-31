@@ -12,26 +12,26 @@
       
       
       
-        <link rel="canonical" href="https://michael-0brien.github.io/cryospectra/api/basis/">
+        <link rel="canonical" href="https://michael-0brien.github.io/cryospectra/api/multipoles/">
       
       
       
       
-        <link rel="prev" href="../grid/">
+        <link rel="prev" href="../sums/">
       
       
-        <link rel="next" href="../estimators/">
+        <link rel="next" href="../deconvolution/">
       
       
         
       
       
-      <link rel="icon" href="../../assets/images/favicon.png">
+      <link rel="icon" href="../../assets/favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
       
-        <title>HarmonicBasis and rotate_multipoles - cryospectra</title>
+        <title>Multipoles - cryospectra</title>
       
     
     
@@ -106,7 +106,7 @@
     <a href="../.." title="cryospectra" class="md-header__button md-logo" aria-label="cryospectra" data-md-component="logo">
       
   
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8 8 8 0 0 1-8-8 8 8 0 0 1 8-8m0 2a6 6 0 0 0-6 6 6 6 0 0 0 6 6 6 6 0 0 0 6-6 6 6 0 0 0-6-6m0 2a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4"/></svg>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -124,7 +124,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              HarmonicBasis and rotate_multipoles
+              Multipoles
             
           </span>
         </div>
@@ -217,7 +217,7 @@
     <a href="../.." title="cryospectra" class="md-nav__button md-logo" aria-label="cryospectra" data-md-component="logo">
       
   
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2a8 8 0 0 1 8 8 8 8 0 0 1-8 8 8 8 0 0 1-8-8 8 8 0 0 1 8-8m0 2a6 6 0 0 0-6 6 6 6 0 0 0 6 6 6 6 0 0 0 6-6 6 6 0 0 0-6-6m0 2a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4"/></svg>
 
     </a>
     cryospectra
@@ -691,7 +691,61 @@
   <span class="md-ellipsis">
     
   
-  FrequencyGrid
+  Frequency grid
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../estimators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Estimators
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sums/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sums
 
     
   </span>
@@ -727,7 +781,7 @@
   <span class="md-ellipsis">
     
   
-  HarmonicBasis and rotate_multipoles
+  Multipoles
 
     
   </span>
@@ -744,7 +798,7 @@
   <span class="md-ellipsis">
     
   
-  HarmonicBasis and rotate_multipoles
+  Multipoles
 
     
   </span>
@@ -770,6 +824,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#basis" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Basis
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Basis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#cryospectra.HarmonicBasis" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -818,8 +884,25 @@
     </nav>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
+  <a href="#rotation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rotation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rotation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#cryospectra.rotate_multipoles" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -827,6 +910,11 @@
       </span>
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -846,14 +934,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../estimators/" class="md-nav__link">
+      <a href="../deconvolution/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Estimators and sums
+  Deconvolution
 
     
   </span>
@@ -873,14 +961,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../readers/" class="md-nav__link">
+      <a href="../execution/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Reading and combining sums
+  Execution options
 
     
   </span>
@@ -942,6 +1030,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#basis" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Basis
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Basis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#cryospectra.HarmonicBasis" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -990,8 +1090,25 @@
     </nav>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
+  <a href="#rotation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rotation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rotation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#cryospectra.rotate_multipoles" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -999,6 +1116,11 @@
       </span>
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1022,9 +1144,12 @@
   
 
 
-<h1 id="harmonicbasis-and-rotate_multipoles">HarmonicBasis and rotate_multipoles<a class="headerlink" href="#harmonicbasis-and-rotate_multipoles" title="Permanent link">&para;</a></h1>
-<p>The functions of the legs' directions used by the multipole estimators, and the rotation of their
-results; see <a href="../../statistics/#multipoles-resolving-by-shape">Multipoles</a>.</p>
+<h1 id="multipoles">Multipoles<a class="headerlink" href="#multipoles" title="Permanent link">&para;</a></h1>
+<p>The basis of functions of the legs' directions used by the
+<a href="../estimators/#multipole-estimators">multipole estimators</a>, and the rotation of their sums; see
+<a href="../../statistics/#multipoles-resolving-by-shape">Multipoles</a>. To undo the grid's mixing of the
+multipoles, see <a href="../deconvolution/">Deconvolution</a>.</p>
+<h2 id="basis">Basis<a class="headerlink" href="#basis" title="Permanent link">&para;</a></h2>
 
 
 <div class="doc doc-object doc-class">
@@ -1033,7 +1158,7 @@ results; see <a href="../../statistics/#multipoles-resolving-by-shape">Multipole
 
 <h3 id="cryospectra.HarmonicBasis" class="doc doc-heading">
               <span class="doc doc-object-name doc-class-name">cryospectra.HarmonicBasis</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/94d5d896646a675949633fe57a83300a382f4b6b/src/cryospectra/_basis/harmonic_basis.py#L54-L172">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_basis/harmonic_basis.py#L54-L172">[source]</a>
 
 <a href="#cryospectra.HarmonicBasis" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">HarmonicBasis</span><span class="p">(</span><span class="n">max_l</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">max_L</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">l</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">L</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
@@ -1218,7 +1343,7 @@ memory by about 40%. <code>L</code> chooses which multipoles are returned and co
 
 <h4 id="cryospectra.HarmonicBasis.__call__" class="doc doc-heading">
               <span class="doc doc-object-name doc-function-name">__call__</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/94d5d896646a675949633fe57a83300a382f4b6b/src/cryospectra/_basis/harmonic_basis.py#L121-L134">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_basis/harmonic_basis.py#L121-L134">[source]</a>
 
 <a href="#cryospectra.HarmonicBasis.__call__" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">__call__</span><span class="p">(</span><span class="o">*</span><span class="n">directions</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">'... d'</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">'... n_multipoles'</span><span class="p">]</span>
@@ -1270,14 +1395,15 @@ memory by about 40%. <code>L</code> chooses which multipoles are returned and co
 
     </div>
 
-</div>
+</div><h2 id="rotation">Rotation<a class="headerlink" href="#rotation" title="Permanent link">&para;</a></h2>
+
 
 <div class="doc doc-object doc-function">
 
 
 <h3 id="cryospectra.rotate_multipoles" class="doc doc-heading">
               <span class="doc doc-object-name doc-function-name">cryospectra.rotate_multipoles</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/94d5d896646a675949633fe57a83300a382f4b6b/src/cryospectra/_rotate.py#L29-L77">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_rotate.py#L29-L77">[source]</a>
 
 <a href="#cryospectra.rotate_multipoles" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">rotate_multipoles</span><span class="p">(</span><span class="n">sums</span><span class="p">:</span> <span class="n">MultipoleSumsT</span><span class="p">,</span> <span class="n">rotation</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="s1">'3 3'</span><span class="p">]</span> <span class="o">|</span> <span class="n">Float</span><span class="p">[</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">|</span> <span class="n">Float</span><span class="p">[</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="s1">''</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">MultipoleSumsT</span>
@@ -1402,7 +1528,7 @@ unchanged; each block of degree <span class="arithmatex">\(L &gt; 0\)</span> is 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../grid/" class="md-footer__link md-footer__link--prev" aria-label="Previous: FrequencyGrid">
+          <a href="../sums/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Sums">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -1412,20 +1538,20 @@ unchanged; each block of degree <span class="arithmatex">\(L &gt; 0\)</span> is 
                 Previous
               </span>
               <div class="md-ellipsis">
-                FrequencyGrid
+                Sums
               </div>
             </div>
           </a>
         
         
           
-          <a href="../estimators/" class="md-footer__link md-footer__link--next" aria-label="Next: Estimators and sums">
+          <a href="../deconvolution/" class="md-footer__link md-footer__link--next" aria-label="Next: Deconvolution">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Estimators and sums
+                Deconvolution
               </div>
             </div>
             <div class="md-footer__button md-icon">
