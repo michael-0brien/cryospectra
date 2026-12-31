@@ -28,7 +28,7 @@ import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float
 
-from .._precision import EXACT
+from .._internal import EXACT
 
 
 # --- Real spherical harmonics of any degree -------------------------------------------------
@@ -103,7 +103,7 @@ def _wigner_d_numpy(l: int, matrix: np.ndarray) -> np.ndarray:
 def _test_rotations(n: int = 4) -> list[np.ndarray]:
     """Fixed random rotations, at which `coupling` imposes its defining equation."""
     rng = np.random.default_rng(20261229)
-    return [np.asarray(quaternion_to_matrix(q)) for q in rng.standard_normal((n, 4))]
+    return [np.asarray(_quaternion_to_matrix(q)) for q in rng.standard_normal((n, 4))]
 
 
 @functools.cache
@@ -131,7 +131,7 @@ def coupling(l1: int, l2: int, L: int) -> np.ndarray:
 # --- Rotation arguments ---------------------------------------------------------------------
 
 
-def quaternion_to_matrix(q):
+def _quaternion_to_matrix(q):
     """The rotation matrix of unit quaternions (..., 4), scalar first (w, x, y, z); normalized
     first."""
     xp = jnp if not isinstance(q, np.ndarray) else np
@@ -156,7 +156,7 @@ def as_rotation(rotation, n_dims: int) -> Float[Array, "..."]:
         return jnp.asarray(rotation)
     rotation = jnp.asarray(rotation)
     if rotation.shape[-1:] == (4,):
-        return jnp.asarray(quaternion_to_matrix(rotation))
+        return jnp.asarray(_quaternion_to_matrix(rotation))
     if rotation.shape[-2:] == (3, 3):
         return rotation
     raise ValueError(

@@ -8,8 +8,8 @@ import jax
 import numpy as np
 from jaxtyping import Array, Float, Int
 
-from ._engines.shells import make_shell_bins, make_shell_indices
-from ._frequencies import make_frequencies, make_radial_frequencies
+from ._engines.internal import make_shell_bins, make_shell_indices
+from ._internal import make_frequencies, make_radial_frequencies
 
 
 @functools.lru_cache(maxsize=64)

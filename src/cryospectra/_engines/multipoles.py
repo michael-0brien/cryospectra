@@ -54,16 +54,16 @@ from .._basis import HarmonicBasis
 from .._basis.rotations import coupling as rotation_coupling
 from .._basis.spherical_harmonics import real_spherical_harmonics
 from .._execution import TritonKernels, XLAKernels
+from .._internal import EXACT
 from .._isotropic_basis import coupling, is_parity_odd
-from .._precision import EXACT
-from .kernels import binned_sum, contract_legs
-from .shells import (
+from .internal import (
     concrete_labels,
     make_mode_weights,
     make_shell_bins,
     make_shell_indices,
     unit_directions,
 )
+from .kernels import binned_sum, contract_legs
 from .sums import AbstractTrispectrumSums, check_sum_shapes
 
 
@@ -261,7 +261,7 @@ class MultipoleTrispectrumSums(AbstractTrispectrumSums, strict=True):
             raise ValueError(
                 "These sums do not record their shells: compute them with an estimator."
             )
-        index = jnp.asarray(_on_diagonal(self.shell_1, self.shell_2, self.shell_3, self.shell_4))
+        index = jnp.asarray(on_diagonal(self.shell_1, self.shell_2, self.shell_3, self.shell_4))
         n_pairs = len(self._pair_shape)
         flat = [
             jnp.take(x.reshape(*self._pair_shape, -1, x.shape[-1]), index, axis=n_pairs)
@@ -277,7 +277,7 @@ class MultipoleTrispectrumSums(AbstractTrispectrumSums, strict=True):
 
 
 @eqx.filter_jit
-def _multipole_counts(shell_index, weights, shells, positions, *, real_shape, free_fourth):
+def multipole_counts(shell_index, weights, shells, positions, *, real_shape, free_fourth):
     """The number of quadrilaterals of each configuration, every K != 0 included: the
     product of the paths to K of map 1's pair and of map 2's. With a free fourth leg, map
     2's paths to K are the frequencies of its first shell, less K itself (p4 = 0)."""
@@ -307,7 +307,7 @@ def _multipole_counts(shell_index, weights, shells, positions, *, real_shape, fr
     return jax.lax.map(one, positions)
 
 
-def _on_diagonal(shell_1, shell_2, shell_3, shell_4):
+def on_diagonal(shell_1, shell_2, shell_3, shell_4):
     """Indices, over the flattened configurations, of those with map 2 on map 1's shells,
     (k3, k4) = (k1, k2) or swapped."""
     s1, s2, s3, s4 = (np.ravel(np.asarray(x)) for x in (shell_1, shell_2, shell_3, shell_4))
@@ -565,7 +565,7 @@ def _compute_coefficients(
     #    of harmonic components, then read every multipole off with its coupling table.
     three_self = None
     if has_all:
-        from .trispectrum import _overlap
+        from .trispectrum import equal_shell_overlap
 
         power_2 = jnp.abs(fields[1]) ** 2
         band_maps = _three_shell_band_maker(
@@ -575,7 +575,9 @@ def _compute_coefficients(
 
         @jax.checkpoint
         def per_k3(shell):  # map 2's self sums for one shell k3, over every K: once per shell
-            on = _overlap(power_2, shell, shell_index, half_index, half_even, len(real_shape))
+            on = equal_shell_overlap(
+                power_2, shell, shell_index, half_index, half_even, len(real_shape)
+            )
             return _three_shell_self(
                 band_maps(shell),
                 free_bands,
@@ -1211,7 +1213,7 @@ def _three_shell_plan(configurations, position, shells, free_fourth):
     return pairs, index, int(np.max(shells)) + 1
 
 
-def _compute_multipole_sums(
+def compute_multipole_sums(
     rfft_spectrum_1: Inexact[Array, "z_dim y_dim x_dim"],
     rfft_spectrum_2: Inexact[Array, "z_dim y_dim x_dim"],
     frequencies: Float[Array | np.ndarray, "*rfftn_shape ndim"],
@@ -1245,7 +1247,7 @@ def _compute_multipole_sums(
     **Returns:** a `MultipoleTrispectrumSums` holding the six sums, with one entry per
     multipole and the broadcast shape of the shells as leading axes.
     """
-    from .trispectrum import _check_shell_pair, _half_frequency_gather
+    from .trispectrum import check_shell_pair, half_frequency_gather
 
     kernels = XLAKernels() if kernels is None else kernels
 
@@ -1273,7 +1275,7 @@ def _compute_multipole_sums(
     free_fourth = all(k4 == -1 for *_, k4 in configurations)  # the three-shell form
     upper = np.asarray(bins)
     for k1, k2, k3, k4 in configurations:
-        _check_shell_pair(k1, k2, bins)
+        check_shell_pair(k1, k2, bins)
         if k4 == -1:
             if upper[k1] + upper[k2] + upper[k3] > 0.5 + 1e-9:
                 raise ValueError(
@@ -1282,7 +1284,7 @@ def _compute_multipole_sums(
                     "k1 + k2 + k3 below Nyquist."
                 )
         else:
-            _check_shell_pair(k3, k4, bins)
+            check_shell_pair(k3, k4, bins)
     four = rfft_spectrum_3 is not None
     if four and has_all:
         raise ValueError(
@@ -1362,7 +1364,7 @@ def _compute_multipole_sums(
         jnp.asarray(table),
         jnp.asarray(factor),
         jnp.asarray(basis._inversion_odd(len(real_shape), 3)),
-        *(jnp.asarray(x) for x in _half_frequency_gather(real_shape)),
+        *(jnp.asarray(x) for x in half_frequency_gather(real_shape)),
         real_shape=real_shape,
         shell_batch_size=shell_batch_size,
         has_all=has_all,

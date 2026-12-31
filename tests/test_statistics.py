@@ -27,13 +27,13 @@ def results():
 
 
 def test_each_kind_has_its_own_type(results):
-    from cryospectra._statistics import connected_parts
+    from cryospectra._statistics import _connected_parts
 
     binned, multipoles = results
     assert isinstance(binned, cryospectra.BinnedTrispectrumSums)
     assert isinstance(multipoles, cryospectra.MultipoleTrispectrumSums)
     for sums in results:
-        cross, _, self_2 = connected_parts(sums)
+        cross, _, self_2 = _connected_parts(sums)
         np.testing.assert_allclose(cross, sums.cross - sums.disconnected_cross)
         np.testing.assert_allclose(self_2, sums.self_2 - sums.disconnected_2)
         fraction = cryospectra.connected_fraction(sums)
@@ -46,11 +46,11 @@ def test_the_two_kinds_agree_on_the_monopole(results):
     # the (0, 0, 0) multipole weights every quadrilateral equally: its sums are the |K|-binned
     # sums added over every bin (compared as sums, since these noise fields have no
     # connected structure to normalize by)
-    from cryospectra._statistics import connected_parts
+    from cryospectra._statistics import _connected_parts
 
     binned, multipoles = results
-    total, _, _ = connected_parts(binned.sum_wavevector_bins())
-    monopole, _, _ = connected_parts(multipoles)  # the monopole comes first
+    total, _, _ = _connected_parts(binned.sum_wavevector_bins())
+    monopole, _, _ = _connected_parts(multipoles)  # the monopole comes first
     np.testing.assert_allclose(monopole[..., 0], total, rtol=1e-6)
 
 

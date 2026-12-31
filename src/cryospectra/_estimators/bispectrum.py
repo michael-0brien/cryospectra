@@ -4,7 +4,7 @@ import dataclasses
 
 import equinox as eqx
 import numpy as np
-from jaxtyping import Array, Inexact, Int
+from jaxtyping import Array, Inexact
 
 from .._basis import HarmonicBasis
 from .._engines.bispectrum import (
@@ -13,20 +13,11 @@ from .._engines.bispectrum import (
     compute_bispectrum_sums,
 )
 from .._engines.fisher import configuration_of
-from .._engines.sums import concrete_indices
-from .._execution import ExecutionOptions, _resolve_execution
+from .._engines.internal import concrete_indices
+from .._execution import ExecutionOptions, resolve_execution
 from .._grid import FrequencyGrid
+from .._internal import FrozenShells, Ids, Pairs, Shells
 from .base import AbstractEstimator
-
-
-Shells = int | Int[np.ndarray, "..."]
-Pairs = tuple[Int[np.ndarray, " n_pairs"], Int[np.ndarray, " n_pairs"]]
-Ids = tuple[Int[np.ndarray, " n_1"], Int[np.ndarray, " n_2"]]
-
-
-FrozenShells = int | tuple
-"""Shell indices stored on an estimator, as an int or nested tuple: hashable, so that they can
-be static fields. `np.asarray` restores the array."""
 
 
 def _freeze(shells) -> FrozenShells:
@@ -71,7 +62,7 @@ class BinnedBispectrum(AbstractEstimator, strict=True):
         execution: ExecutionOptions | None = None,
     ):
         self.grid = grid
-        self.execution = _resolve_execution(execution)
+        self.execution = resolve_execution(execution)
         self.shell_1 = _freeze(shell_1)
         self.shell_2 = _freeze(shell_2)
         self.shell_3 = _freeze(shell_3)
@@ -160,7 +151,7 @@ class MultipoleBispectrum(AbstractEstimator, strict=True):
         execution: ExecutionOptions | None = None,
     ):
         self.grid = grid
-        self.execution = _resolve_execution(execution)
+        self.execution = resolve_execution(execution)
         self.shell_1 = _freeze(shell_1)
         self.shell_2 = _freeze(shell_2)
         self.basis = HarmonicBasis() if basis is None else basis

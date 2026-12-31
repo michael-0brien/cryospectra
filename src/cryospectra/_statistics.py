@@ -6,12 +6,12 @@ import math
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
+from ._engines.internal import safe_correlation, safe_divide
 from ._engines.multipoles import MultipoleTrispectrumSums
-from ._engines.sums import safe_correlation, safe_divide
 from ._engines.trispectrum import BinnedTrispectrumSums
 
 
-def connected_parts(
+def _connected_parts(
     sums: BinnedTrispectrumSums | MultipoleTrispectrumSums,
 ) -> tuple[Array, Array, Array]:
     """The connected cross and self sums: each sum minus its disconnected part."""
@@ -62,7 +62,7 @@ def tsc(
     `parity="odd"`, the parity-odd cross sum over the same (even) self sums; it has no
     disconnected part."""
     if connected:
-        cross, self_1, self_2 = connected_parts(sums)
+        cross, self_1, self_2 = _connected_parts(sums)
     else:
         cross, self_1, self_2 = sums.cross, sums.self_1, sums.self_2
     if parity == "odd":
@@ -93,7 +93,7 @@ def tsc_multipoles(
             "With the fourth leg free (the three-shell form), map 2 has no connected self sum to "
             "normalize by: use `connected=False`, or the diagonal form for connected values."
         )
-    cross, self_1, self_2 = connected_parts(sums)
+    cross, self_1, self_2 = _connected_parts(sums)
     value = safe_correlation(cross, self_1[..., i : i + 1], self_2[..., i : i + 1])
     if minimum_connected_fraction <= 0:
         return value

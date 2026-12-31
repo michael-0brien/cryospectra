@@ -9,7 +9,7 @@ import pytest
 
 import cryospectra
 from cryospectra import HarmonicBasis, MultipoleBispectrum, MultipoleTrispectrum
-from cryospectra._isotropic_basis import evaluate_basis_function, evaluate_basis_function_2d
+from cryospectra._isotropic_basis import _evaluate_basis_function, _evaluate_basis_function_2d
 from reference_multipoles import _routes, full_grid_shells
 
 
@@ -39,12 +39,12 @@ def test_matches_the_reference_functions(max_l):
     a, b, c = (_directions(300, 3, s) for s in (1, 2, 3))
     w = np.asarray(basis(a, b, c))
     for i, label in enumerate(basis._labels(3, 3)):
-        np.testing.assert_allclose(w[:, i], evaluate_basis_function(label, a, b, c), atol=1e-12)
+        np.testing.assert_allclose(w[:, i], _evaluate_basis_function(label, a, b, c), atol=1e-12)
     a2, b2, c2 = (_directions(300, 2, s) for s in (4, 5, 6))
     w = np.asarray(basis(a2, b2, c2))
     for i, label in enumerate(basis._labels(2, 3)):
         np.testing.assert_allclose(
-            w[:, i], evaluate_basis_function_2d(label, a2, b2, c2), atol=1e-12
+            w[:, i], _evaluate_basis_function_2d(label, a2, b2, c2), atol=1e-12
         )
     # bispectrum: sqrt(2l + 1) P_l of the angle in 3D; 1, sqrt(2) cos and sin of l times it in 2D
     cos = np.sum(a * b, axis=-1)

@@ -1,12 +1,12 @@
 # The statistics
 
-This page builds cryospectra's statistics up from two you know, the power spectrum and the FSC. The
+This page builds `cryospectra`'s statistics up from two you know, the power spectrum and the FSC. The
 [examples](examples/polyspectra.md) show what they are good for.
 
 ## Where these statistics come from
 
 The statistics beyond the power spectrum are standard tools in **cosmology**, where they measure
-structure in the cosmic microwave background and in the distribution of galaxies. cryospectra adapts
+structure in the cosmic microwave background and in the distribution of galaxies. `cryospectra` adapts
 them to cryo-EM, and computes them as the cosmology codes do, from products of band-pass filtered
 maps (see the references at the end). This page borrows some of cosmology's vocabulary too
 (Gaussian, non-Gaussian, connected), because it names exactly what these statistics measure.
@@ -43,7 +43,7 @@ The same idea extends to more coefficients:
   **quadrilateral** with diagonal $\mathbf K$. Averaged over quadrilaterals with sides in four shells and diagonal
   length in a bin of $|\mathbf K|$, this is the **trispectrum** $T(k_1, k_2, k_3, k_4; |\mathbf K|)$.
 
-cryospectra calls a triangle or quadrilateral a **configuration**, its frequencies its **legs**, and
+`cryospectra` calls a triangle or quadrilateral a **configuration**, its frequencies its **legs**, and
 the power spectrum, bispectrum and trispectrum together the **polyspectra**.
 
 **With two maps,** as for the FSC, the legs are shared between them: for four coefficients, map $a$
@@ -73,7 +73,7 @@ Q_{k_1 k_2}(\mathbf K) = \frac{1}{N} \sum_{\substack{\mathbf p_1 \in k_1,\ \math
 $$
 
 with $N$ the number of voxels. In real space, it is simply the map band-pass filtered to shell
-$k_1$, times the map band-pass filtered to shell $k_2$, which is how cryospectra computes it, as
+$k_1$, times the map band-pass filtered to shell $k_2$, which is how `cryospectra` computes it, as
 PolyBin3D does [4]. The
 trispectrum compares pair maps; the bispectrum compares a pair map with the map itself.
 
@@ -115,7 +115,7 @@ the non-Gaussian part. A bispectrum has no disconnected part.
 The FSC normalizes the cross power spectrum of two maps so that it lies between $-1$ and $1$: it is
 the cosine between two objects of the same kind, one from each map (the two maps' coefficients on
 a shell). That is what makes it 1 for identical maps, unchanged when the maps are swapped or
-scaled, and bounded by 1. cryospectra calls a statistic with these properties a **shell
+scaled, and bounded by 1. `cryospectra` calls a statistic with these properties a **shell
 correlation**. The trispectral shell correlation (TSC) is one for four coefficients.
 
 **TSC.** The FSC of the two maps' pair maps: map $a$'s on shells $(k_1, k_2)$ against map $b$'s on the
@@ -166,7 +166,7 @@ map's connected part is a small share of its sum (below `minimum_connected_fract
 default) are `nan`.
 
 **Only on the diagonal.** The configuration above, where map $b$'s legs lie on map $a$'s shells, is what
-cryospectra calls the **diagonal**. Map $b$'s pair map can also take other shells, $(k_3, k_4)$,
+`cryospectra` calls the **diagonal**. Map $b$'s pair map can also take other shells, $(k_3, k_4)$,
 across the same $\mathbf K$, but then the two pair maps are different objects: the value is not 1
 for identical maps, nor unchanged when the maps are swapped. Such configurations are
 cross-trispectra rather than shell correlations: `BinnedTrispectrum(grid, k1, k2, k3, k4)` computes
@@ -319,7 +319,7 @@ spherical harmonics [11].
 to the line of sight. The statistics of a survey are symmetric about that one axis, so a reduced
 expansion suffices: Legendre polynomials of the angle for the power spectrum [15], and tripolar
 harmonics coupled to the line of sight for the bispectrum [16]. A cryo-EM map has no such
-symmetry, so cryospectra keeps every component of every block. Cosmology's multipoles about an
+symmetry, so `cryospectra` keeps every component of every block. Cosmology's multipoles about an
 axis $\hat{\mathbf n}$ are a special case: combine each block with the harmonics of
 $\hat{\mathbf n}$. Normalization conventions differ across the literature (by factors of
 $2\ell + 1$, for instance).
@@ -468,7 +468,7 @@ included [4]: the same normalization, by another name.
 A map and its mirror image have the same power spectrum, bispectrum and (parity-even) trispectrum:
 the lowest order that can tell them apart is four coefficients, through the **triple product** of
 three legs, $\hat{\mathbf p}_1 \cdot (\hat{\mathbf p}_2 \times \hat{\mathbf p}_3)$, which changes
-sign under a mirror image [7]. Besides the parity-odd multipoles above, cryospectra computes a
+sign under a mirror image [7]. Besides the parity-odd multipoles above, `cryospectra` computes a
 parity-odd TSC per bin of $|\mathbf K|$, weighting each quadrilateral by
 
 $$
@@ -497,7 +497,7 @@ The denominators are the TSC's, but the weight takes a leg from each map's pair 
 the cosine of two objects of the same kind: it is a normalized polyspectrum rather than a shell
 correlation, and is not guaranteed to stay within $\pm 1$. Quadrilaterals whose legs pair up have
 $\omega = 0$, so the parity-odd sum has no disconnected part. (For a real map, $S^-_{ab}$ is purely
-imaginary in 3D and real in 2D; cryospectra reports that part, written $S^-$.)
+imaginary in 3D and real in 2D; `cryospectra` reports that part, written $S^-$.)
 
 **What it measures.**
 
@@ -545,7 +545,7 @@ and comparisons between maps oriented differently, need it.
 ## The polyspectra in full
 
 The correlations above are built from sums that also give the polyspectra themselves, with
-physical units. cryospectra computes them for every configuration, in the two standard forms of the
+physical units. `cryospectra` computes them for every configuration, in the two standard forms of the
 cosmology literature: **binned**, as PolyBin3D [4] and PolySpec [6] do, and in **multipoles**, as
 ENCORE [3] does. Below, $N$ is the number of voxels, $\Delta x$ their size and $d$ the dimension.
 
@@ -618,9 +618,9 @@ These matter only when comparing values with other software.
   box size or sampling: $P$ is in Å³, $B$ in Å⁶ and $T$ in Å⁹ for volumes. (Each is the average
   product of coefficients times $\Delta x^{(n-1)d} / N$, for an $n$-coefficient spectrum in $d$
   dimensions, voxel size $\Delta x$ and $N$ voxels.) Correlations are unitless.
-- **Cosmology codes.** The same statistics are standard in cosmology, where cryospectra's binned
+- **Cosmology codes.** The same statistics are standard in cosmology, where `cryospectra`'s binned
   polyspectra match the idealized estimators of PolyBin3D exactly. Its wavenumbers are $2\pi$
-  times cryospectra's.
+  times `cryospectra`'s.
 
 ## References
 

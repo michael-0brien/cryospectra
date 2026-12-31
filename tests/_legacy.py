@@ -5,10 +5,9 @@ not public, calls the internal engine directly."""
 import numpy as np
 
 import cryospectra
-from cryospectra._engines.shells import make_shell_bins, make_shell_indices  # noqa: F401
-from cryospectra._engines.trispectrum import _compute_trispectrum_sums, make_valid_shell_pairs  # noqa: F401
-from cryospectra._frequencies import make_frequencies, make_radial_frequencies  # noqa: F401
-from cryospectra._fsc import compute_fsc  # noqa: F401
+from cryospectra._engines.trispectrum import compute_trispectrum_sums, make_valid_shell_pairs  # noqa: F401
+from cryospectra._internal import make_frequencies, make_radial_frequencies  # noqa: F401
+from reference_fsc import compute_fsc  # noqa: F401
 
 
 def _grid(rfft_spectrum, real_shape, grid_spacing=1.0, shell_width=None):
@@ -32,7 +31,7 @@ def compute_4fsc(
     batch_size=None,
 ):
     if leg_angle_order != 0:
-        return _compute_trispectrum_sums(
+        return compute_trispectrum_sums(
             rfft_spectrum_1,
             rfft_spectrum_2,
             radial_frequencies,

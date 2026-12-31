@@ -12,7 +12,7 @@ import pytest
 
 import cryospectra
 from cryospectra import HarmonicBasis
-from cryospectra._basis.rotations import coupling, quaternion_to_matrix, real_harmonics, wigner_d
+from cryospectra._basis.rotations import _quaternion_to_matrix, coupling, real_harmonics, wigner_d
 from cryospectra._basis.spherical_harmonics import real_spherical_harmonics
 from cryospectra._engines.multipoles import MultipoleTrispectrumSums
 from test_basis import _brute_force, _directions
@@ -20,7 +20,7 @@ from test_basis import _brute_force, _directions
 
 def _random_rotation(seed):
     q = np.random.default_rng(seed).standard_normal(4)
-    return np.asarray(quaternion_to_matrix(q / np.linalg.norm(q)))
+    return np.asarray(_quaternion_to_matrix(q / np.linalg.norm(q)))
 
 
 # --- Harmonics, rotation matrices, couplings, quaternions ----------------------------------
@@ -71,8 +71,8 @@ def test_quaternions_follow_cryojax():
     for q in rng.standard_normal((20, 4)):
         q = jnp.asarray(q / np.linalg.norm(q))
         so3 = rotations.SO3(wxyz=q)
-        np.testing.assert_allclose(quaternion_to_matrix(q), so3.as_matrix(), atol=1e-12)
-        np.testing.assert_allclose(quaternion_to_matrix(q) @ v, so3.apply(v), atol=1e-12)  # active
+        np.testing.assert_allclose(_quaternion_to_matrix(q), so3.as_matrix(), atol=1e-12)
+        np.testing.assert_allclose(_quaternion_to_matrix(q) @ v, so3.apply(v), atol=1e-12)  # active
 
 
 # --- Rotating basis functions -----------------------------------------------------------------
@@ -216,7 +216,7 @@ def test_rotate_accepts_matrices_and_quaternions_and_vmap():
     )  # fmt: skip
     q = np.random.default_rng(61).standard_normal(4)
     q = q / np.linalg.norm(q)
-    by_matrix = cryospectra.rotate_multipoles(sums, quaternion_to_matrix(jnp.asarray(q)))
+    by_matrix = cryospectra.rotate_multipoles(sums, _quaternion_to_matrix(jnp.asarray(q)))
     by_quaternion = cryospectra.rotate_multipoles(sums, jnp.asarray(q))
     np.testing.assert_allclose(by_quaternion.cross, by_matrix.cross, atol=1e-12)
     np.testing.assert_allclose(

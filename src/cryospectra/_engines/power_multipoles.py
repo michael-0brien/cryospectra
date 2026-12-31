@@ -43,9 +43,16 @@ from jaxtyping import Array, Float, Inexact, Int
 
 from .._basis import HarmonicBasis
 from .._grid import FrequencyGrid
-from .powerspectrum import _unit_factor
-from .shells import make_mode_weights, sum_in_shells, unit_directions
-from .sums import concrete_indices, safe_correlation, safe_divide
+from .internal import (
+    FISHER_CONDITION_LIMIT,
+    concrete_indices,
+    make_mode_weights,
+    safe_correlation,
+    safe_divide,
+    sum_in_shells,
+    unit_directions,
+)
+from .powerspectrum import unit_factor
 
 
 class MultipolePowerspectrumSums(eqx.Module, strict=True):
@@ -109,9 +116,6 @@ class MultipolePowerspectrumSums(eqx.Module, strict=True):
         return self.basis._parities(len(self.real_shape), 1)
 
 
-FISHER_CONDITION_LIMIT = 100.0  # shells whose normalized Fisher matrix is worse are nan
-
-
 @functools.lru_cache(maxsize=16)
 def _fisher_matrices(
     real_shape: tuple[int, ...],
@@ -151,7 +155,7 @@ def _fisher_matrices(
     return out
 
 
-def _fisher_inverse(grid, basis: HarmonicBasis) -> np.ndarray:
+def fisher_inverse(grid, basis: HarmonicBasis) -> np.ndarray:
     """The inverse of each shell's normalized Fisher matrix; nan for shells too poorly sampled
     for the basis (condition number above `FISHER_CONDITION_LIMIT`). Host-side constants: computed
     eagerly even when first reached under `jit`."""
@@ -267,6 +271,6 @@ def fsc_multipoles(sums: MultipolePowerspectrumSums) -> Float[Array, "*batch n_s
 
 def powerspectrum_multipoles(sums: MultipolePowerspectrumSums) -> Float[Array, "*batch n_shells n"]:
     """Each multipole of the cross power per mode, in the binned power spectrum's units."""
-    return safe_divide(sums.cross, sums.n_modes[:, None]) * _unit_factor(
+    return safe_divide(sums.cross, sums.n_modes[:, None]) * unit_factor(
         sums.grid_spacing, sums.real_shape, 2
     )

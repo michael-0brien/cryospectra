@@ -1,7 +1,8 @@
 """The engines' two hot operations, each defined in one place so that a backend can replace it.
 
 - `contract_legs`: the multipole contraction, a sum over the grid of products of three legs'
-  maps, where the multipole trispectrum spends most of its time.
+  maps: most of the time of `MultipoleTrispectrum`, and of `MultipoleBispectrum` for multipoles
+  that depend on orientation.
 - `binned_sum`: sums of per-mode values in shells, the last step of every binned estimator and
   every streamed configuration.
 
@@ -15,7 +16,7 @@ import jax.numpy as jnp
 from jaxtyping import Array, Int
 
 from .._execution import TritonKernels, XLAKernels
-from .._precision import EXACT
+from .._internal import EXACT
 
 
 def contract_legs(
@@ -31,7 +32,7 @@ def contract_legs(
     """
     match kernels:
         case XLAKernels():
-            return _contract_legs_xla(
+            return contract_legs_xla(
                 a, b, c, n_points, kernels.max_contraction_elements, kernels.precision
             )
         case TritonKernels():
@@ -57,7 +58,7 @@ _TF32 = {
 }
 
 
-def _matmul(x: Array, y: Array, precision: str) -> Array:
+def real_matmul(x: Array, y: Array, precision: str) -> Array:
     """`x @ y` for real `x` and `y`, at `precision` (`XLAKernels.precision`)."""
     if precision == "highest" or jnp.result_type(x, y) != jnp.float32:
         return jnp.matmul(x, y, precision=EXACT)
@@ -70,13 +71,13 @@ def _matmul(x: Array, y: Array, precision: str) -> Array:
     )
 
 
-def _complex_matmul(x: Array, y: Array, precision: str) -> Array:
+def complex_matmul(x: Array, y: Array, precision: str) -> Array:
     """`x @ y` for complex `x` and `y`, as one real product of their parts stacked: (rows of
     `x.real`, `x.imag`) times (columns of `y.real`, `y.imag`). Faster on a GPU than XLA's complex
     product, and the only way to use the TensorFloat-32 algorithms, which XLA gets wrong on
     complex products."""
     n, m = x.shape[0], y.shape[1]
-    parts = _matmul(
+    parts = real_matmul(
         jnp.concatenate([x.real, x.imag], axis=0),
         jnp.concatenate([y.real, y.imag], axis=1),
         precision,
@@ -86,7 +87,7 @@ def _complex_matmul(x: Array, y: Array, precision: str) -> Array:
     return jax.lax.complex(real, imag)
 
 
-def _contract_legs_xla(
+def contract_legs_xla(
     a: Array, b: Array, c: Array, n_points: float | None, max_elements: int, precision: str
 ) -> Array:
     """`contract_legs` in XLA: products formed `max_elements` at a time, each chunk sliced from
@@ -97,13 +98,13 @@ def _contract_legs_xla(
     chunk = max(1, min(size, max_elements // (n_a * n_b)))
     n_full = size // chunk
     is_complex = jnp.issubdtype(jnp.result_type(a, b, c), jnp.complexfloating)
-    matmul = _complex_matmul if is_complex else _matmul
+    product = complex_matmul if is_complex else real_matmul
 
     def contract(x, y, z):  # one chunk's (table, sum_x a_i b_j, sum_x c_k)
         ab = (x[:, None] * y[None]).reshape(n_a * n_b, -1)
         if is_complex:
             ab, z = ab.astype(jnp.result_type(ab, z)), z.astype(jnp.result_type(ab, z))
-        return matmul(ab, z.T, precision), ab.sum(-1), z.sum(-1)
+        return product(ab, z.T, precision), ab.sum(-1), z.sum(-1)
 
     @jax.checkpoint
     def accumulate(t, totals):

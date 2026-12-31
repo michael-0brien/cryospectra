@@ -1,9 +1,9 @@
-"""
-Resolution shells, Hermitian weights and binned sums.
+"""Helpers shared by the engines; not public API.
 
-The default shells follow the binning of the FSC in `cryojax.ndimage` (cryojax is not
-required): bins one step 1/M wide, with M the largest dimension of the `rfftn` grid, so a
-shell index `s` refers to the same modes as the `s`-th bin of that FSC.
+- Resolution shells: the default shells follow the binning of the FSC in `cryojax.ndimage`
+  (cryojax is not required): bins one step 1/M wide, with M the largest dimension of the
+  `rfftn` grid, so a shell index `s` refers to the same modes as the `s`-th bin of that FSC.
+- Hermitian weights, binned sums, and safe ratios of sums.
 """
 
 import functools
@@ -15,6 +15,9 @@ import numpy as np
 from jaxtyping import Array, Float, Int
 
 from .kernels import binned_sum
+
+
+FISHER_CONDITION_LIMIT = 100.0  # results whose normalized Fisher matrix is worse are nan
 
 
 def make_shell_bins(
@@ -109,3 +112,37 @@ def concrete_labels(groups) -> np.ndarray:
     a shape, so like shells they must be concrete (NumPy, a tuple, or an array from outside the
     transformed function), under `jax.jit` and `equinox.filter_jit` alike."""
     return np.ravel(np.asarray(groups))
+
+
+def safe_divide(numerator, denominator, valid=None):
+    """`numerator / denominator` where `valid` and the denominator is nonzero, `nan` elsewhere,
+    with gradients that stay finite. The denominator is replaced before dividing (the
+    "double where"), so an entry that is masked out contributes no `0 * inf` to a gradient."""
+    ok = denominator != 0 if valid is None else valid & (denominator != 0)
+    return jnp.where(ok, numerator / jnp.where(ok, denominator, 1), jnp.nan)
+
+
+def safe_correlation(cross, self_1, self_2, valid=None):
+    """`cross / sqrt(self_1 self_2)` where the product is positive (and `valid`), `nan`
+    elsewhere, with finite gradients (the square root, too, only sees positive values)."""
+    product = self_1 * self_2
+    ok = product > 0 if valid is None else valid & (product > 0)
+    return jnp.where(ok, cross / jnp.sqrt(jnp.where(ok, product, 1)), jnp.nan)
+
+
+def concrete_indices(values, what: str) -> np.ndarray:
+    """`values` as a concrete integer array. Shells and pairs decide the structure of the
+    computation (which transforms run, the shapes of the results), so they cannot be traced."""
+    try:
+        return np.asarray(values, dtype=int)
+    except (
+        jax.errors.TracerArrayConversionError,
+        jax.errors.ConcretizationTypeError,
+        jax.errors.TracerIntegerConversionError,
+    ):
+        raise TypeError(
+            f"{what} decide the structure of the computation, so they must be concrete, not "
+            "traced. Pass Python ints or tuples (static under `equinox.filter_jit`), or NumPy "
+            "arrays from outside the transformed function: closed over, or with "
+            "`jax.jit(..., static_argnames=...)` and hashable values such as tuples."
+        ) from None

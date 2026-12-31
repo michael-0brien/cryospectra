@@ -10,7 +10,7 @@ import pytest
 import _legacy as legacy
 import cryospectra
 from _legacy import make_frequencies, make_radial_frequencies
-from cryospectra._engines.shells import make_mode_weights, sum_in_shells
+from cryospectra._engines.internal import make_mode_weights, sum_in_shells
 
 
 def _volumes(shape, seed=0, mix=0.6):

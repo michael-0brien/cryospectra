@@ -18,15 +18,14 @@ import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float, Int
 
-from .._basis import HarmonicBasis, _inversion_odd
+from .._basis import HarmonicBasis, inversion_odd
 from .._basis.rotations import coupling, real_harmonics
 from .._basis.spherical_harmonics import real_spherical_harmonics
 from .._execution import TritonKernels, XLAKernels
 from .._grid import FrequencyGrid
-from .._precision import EXACT
+from .._internal import EXACT
+from .internal import concrete_indices, make_mode_weights, safe_divide, unit_directions
 from .kernels import binned_sum, contract_legs
-from .shells import make_mode_weights, unit_directions
-from .sums import concrete_indices, safe_divide
 
 
 class BinnedBispectrumSums(eqx.Module, strict=True):
@@ -296,7 +295,7 @@ def _rotating_tables(grid: FrequencyGrid, basis: HarmonicBasis, labels: tuple):
     # The maps of F i u are real; the true maps are those over i. Folding 1 / (i_a i_b) into the
     # tensor keeps the per-leg maps real: half the memory, and real matrix products.
     tensor = tensor / (factor[:, None] * factor[None, :])[None]
-    odd = np.asarray([_inversion_odd(label, n_dims, 2) for label in labels])
+    odd = np.asarray([inversion_odd(label, n_dims, 2) for label in labels])
     return functions, jnp.asarray(factor), jnp.asarray(tensor), jnp.asarray(odd)
 
 

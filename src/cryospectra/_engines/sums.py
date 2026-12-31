@@ -1,9 +1,6 @@
-"""The abstract four-point sums, and helpers shared by every kind of sums."""
+"""The abstract four-point sums."""
 
 import equinox as eqx
-import jax
-import jax.numpy as jnp
-import numpy as np
 from jaxtyping import Array, Float
 
 
@@ -41,37 +38,3 @@ def check_sum_shapes(sums: AbstractTrispectrumSums) -> None:
     }
     if len(set(shapes.values())) != 1:
         raise ValueError(f"The four-point sums must share one shape; got {shapes}.")
-
-
-def safe_divide(numerator, denominator, valid=None):
-    """`numerator / denominator` where `valid` and the denominator is nonzero, `nan` elsewhere,
-    with gradients that stay finite. The denominator is replaced before dividing (the
-    "double where"), so an entry that is masked out contributes no `0 * inf` to a gradient."""
-    ok = denominator != 0 if valid is None else valid & (denominator != 0)
-    return jnp.where(ok, numerator / jnp.where(ok, denominator, 1), jnp.nan)
-
-
-def safe_correlation(cross, self_1, self_2, valid=None):
-    """`cross / sqrt(self_1 self_2)` where the product is positive (and `valid`), `nan`
-    elsewhere, with finite gradients (the square root, too, only sees positive values)."""
-    product = self_1 * self_2
-    ok = product > 0 if valid is None else valid & (product > 0)
-    return jnp.where(ok, cross / jnp.sqrt(jnp.where(ok, product, 1)), jnp.nan)
-
-
-def concrete_indices(values, what: str) -> np.ndarray:
-    """`values` as a concrete integer array. Shells and pairs decide the structure of the
-    computation (which transforms run, the shapes of the results), so they cannot be traced."""
-    try:
-        return np.asarray(values, dtype=int)
-    except (
-        jax.errors.TracerArrayConversionError,
-        jax.errors.ConcretizationTypeError,
-        jax.errors.TracerIntegerConversionError,
-    ):
-        raise TypeError(
-            f"{what} decide the structure of the computation, so they must be concrete, not "
-            "traced. Pass Python ints or tuples (static under `equinox.filter_jit`), or NumPy "
-            "arrays from outside the transformed function: closed over, or with "
-            "`jax.jit(..., static_argnames=...)` and hashable values such as tuples."
-        ) from None

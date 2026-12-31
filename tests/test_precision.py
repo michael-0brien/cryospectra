@@ -1,9 +1,10 @@
 """Every matrix product runs at full precision.
 
 On a GPU, JAX's default precision lets float32 and complex64 matrix products run in TF32 (relative
-errors near 1e-3). The library passes `precision=HIGHEST` to each one (`cryospectra._precision`).
-The first test checks the traced programs, so it fails on any backend when a product lacks it; the
-second checks the float32 values themselves, which only a GPU (or TPU) puts to the test.
+errors near 1e-3). The library passes `precision=HIGHEST` to each one
+(`cryospectra._internal.EXACT`). The first test checks the traced programs, so it fails on any
+backend when a product lacks it; the second checks the float32 values themselves, which only a GPU
+(or TPU) puts to the test.
 """
 
 import jax

@@ -1,18 +1,14 @@
 """Pooled correlations: one weighted correlation per pair of inputs, from binned sums."""
 
-from collections.abc import Callable
-
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
 from .._engines.powerspectrum import BinnedPowerspectrumSums
 from .._engines.trispectrum import BinnedTrispectrumSums
+from .._internal import Weight
 from .._statistics import connected_fraction
 from .pairs import pair_matrix
-from .statistics import _require_diagonal
-
-
-Weight = Callable[[Float[Array, " n"]], Float[Array, " n"]]
+from .statistics import require_diagonal
 
 
 def pool_correlation(
@@ -68,7 +64,7 @@ def pool_correlation(
         )
         return _ratio(x, y_1, y_2)
     if isinstance(sums, BinnedTrispectrumSums):
-        _require_diagonal(sums)
+        require_diagonal(sums)
         threshold = 0.2 if minimum_connected_fraction is None else minimum_connected_fraction
         return _pooled_tsc(sums, weight, connected, threshold)
     raise TypeError(

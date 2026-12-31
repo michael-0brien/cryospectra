@@ -45,7 +45,7 @@ def _close(a, b):
 
 def _cold_caches():
     for cached in (
-        fisher.fisher_matrix_of,
+        fisher._fisher_matrix_of,
         fisher._coefficients,
         fisher._full_grid,
         power_multipoles._fisher_matrices,

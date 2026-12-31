@@ -19,10 +19,8 @@ import jax.numpy as jnp
 import numpy as np
 
 from .._basis import HarmonicBasis
-from .._precision import EXACT
-
-
-CONDITION_LIMIT = 100.0  # configurations whose normalized Fisher matrix is worse are nan
+from .._internal import EXACT
+from .internal import FISHER_CONDITION_LIMIT
 
 
 @functools.lru_cache(maxsize=8)
@@ -91,7 +89,7 @@ def _coefficients(basis: HarmonicBasis, n_legs: int, n_dims: int):
 
 
 @functools.lru_cache(maxsize=256)
-def fisher_matrix_of(grid_key: tuple, basis: HarmonicBasis, shells_of_legs: tuple) -> np.ndarray:
+def _fisher_matrix_of(grid_key: tuple, basis: HarmonicBasis, shells_of_legs: tuple) -> np.ndarray:
     """The normalized Fisher matrix of one configuration with legs on `shells_of_legs` (two for
     the bispectrum, three for the trispectrum's three-shell form), the last leg free."""
     n_shells, shells, full = _full_grid(grid_key)
@@ -132,7 +130,7 @@ def fisher_matrix_of(grid_key: tuple, basis: HarmonicBasis, shells_of_legs: tupl
     return fisher / count
 
 
-def grid_key(grid) -> tuple:
+def _grid_key(grid) -> tuple:
     """A hashable key for the grid's shells: its shape, shell width and frequency range."""
     return (
         tuple(grid.real_shape),
@@ -142,16 +140,16 @@ def grid_key(grid) -> tuple:
     )
 
 
-def fisher_inverses(grid, basis: HarmonicBasis, configurations: np.ndarray) -> np.ndarray:
+def _fisher_inverses(grid, basis: HarmonicBasis, configurations: np.ndarray) -> np.ndarray:
     """The inverse normalized Fisher matrix of each configuration (rows of shells), nan where it
-    is worse conditioned than `CONDITION_LIMIT`. Host-side constants: computed eagerly even when
-    first reached under `jit`."""
-    key = grid_key(grid)
+    is worse conditioned than `FISHER_CONDITION_LIMIT`. Host-side constants: computed eagerly even
+    when first reached under `jit`."""
+    key = _grid_key(grid)
     out = []
     for row in configurations:
         with jax.ensure_compile_time_eval():
-            matrix = fisher_matrix_of(key, basis, tuple(int(k) for k in row))
-        if np.all(np.isfinite(matrix)) and np.linalg.cond(matrix) <= CONDITION_LIMIT:
+            matrix = _fisher_matrix_of(key, basis, tuple(int(k) for k in row))
+        if np.all(np.isfinite(matrix)) and np.linalg.cond(matrix) <= FISHER_CONDITION_LIMIT:
             out.append(np.linalg.inv(matrix))
         else:
             out.append(np.full_like(matrix, np.nan))
@@ -168,7 +166,7 @@ def deconvolve_configurations(
     shells = np.broadcast_arrays(*(np.asarray(k) for k in shells))
     config_shape = shells[0].shape
     rows = np.stack([k.ravel() for k in shells], -1)
-    inverse = fisher_inverses(grid, basis, rows)
+    inverse = _fisher_inverses(grid, basis, rows)
     changed = {}
     for name in names:
         x = getattr(result, name)
@@ -183,8 +181,8 @@ def configuration_of(grid, *shells) -> tuple:
     """What `deconvolve` needs to rebuild a result's response, static (hashable) so that it is
     known at compile time: the grid's shells and each configuration's shells."""
     if not shells:
-        return (grid_key(grid),)
+        return (_grid_key(grid),)
     arrays = np.broadcast_arrays(*(np.asarray(k) for k in shells))
     rows = zip(*(a.ravel() for a in arrays), strict=True)
     rows = tuple(tuple(int(k) for k in row) for row in rows)
-    return (grid_key(grid), rows, arrays[0].shape)
+    return (_grid_key(grid), rows, arrays[0].shape)

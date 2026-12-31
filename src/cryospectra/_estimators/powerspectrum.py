@@ -13,7 +13,7 @@ from .._engines.power_multipoles import (
     compute_powerspectrum_multipole_sums,
 )
 from .._engines.powerspectrum import BinnedPowerspectrumSums, compute_powerspectrum_sums
-from .._execution import ExecutionOptions, _resolve_execution
+from .._execution import ExecutionOptions, resolve_execution
 from .._grid import FrequencyGrid
 from .base import AbstractEstimator
 
@@ -36,7 +36,7 @@ class BinnedPowerspectrum(AbstractEstimator, strict=True):
 
     def __init__(self, grid: FrequencyGrid, *, execution: ExecutionOptions | None = None):
         self.grid = grid
-        self.execution = _resolve_execution(execution)
+        self.execution = resolve_execution(execution)
 
     def __call__(
         self,
@@ -108,7 +108,7 @@ class MultipolePowerspectrum(AbstractEstimator, strict=True):
     ):
         self.grid = grid
         self.basis = basis
-        self.execution = _resolve_execution(execution)
+        self.execution = resolve_execution(execution)
         basis._labels(len(grid.real_shape), 1)  # raises for a basis unusable with one leg
 
     @property

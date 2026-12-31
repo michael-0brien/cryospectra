@@ -132,7 +132,7 @@ def _fit_coupling(multipole):
     return G * np.sqrt((4 * np.pi) ** 3 / np.sum(G**2))
 
 
-def evaluate_basis_function(multipole, a, b, c) -> np.ndarray:
+def _evaluate_basis_function(multipole, a, b, c) -> np.ndarray:
     """P_{l1 l2 l3}(a, b, c) for arrays of unit vectors, from the coupling
     coefficients (so this is exactly what the estimator uses)."""
     G = coupling(tuple(multipole))
@@ -171,7 +171,7 @@ def multipoles_2d(max_order: int = MAX_ORDER) -> tuple[tuple[int, int, int, str]
     return tuple(sorted(out, key=lambda c: (sum(abs(x) for x in c[:3]), c[:3], c[3])))
 
 
-def evaluate_basis_function_2d(multipole, a, b, c) -> np.ndarray:
+def _evaluate_basis_function_2d(multipole, a, b, c) -> np.ndarray:
     """P(a, b, c) for a 2D multipole (m1, m2, m3, kind), for arrays of unit vectors
     with components ordered (x, y)."""
     m1, m2, m3, kind = multipole

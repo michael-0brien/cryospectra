@@ -28,9 +28,9 @@ import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float, Inexact, Int
 
-from .._frequencies import make_radial_frequencies
-from .._precision import EXACT
-from .shells import (
+from .._internal import EXACT, make_radial_frequencies
+from .internal import (
+    concrete_indices,
     concrete_labels,
     make_mode_weights,
     make_shell_bins,
@@ -38,7 +38,7 @@ from .shells import (
     sum_in_shells,
     unit_directions,
 )
-from .sums import AbstractTrispectrumSums, check_sum_shapes, concrete_indices
+from .sums import AbstractTrispectrumSums, check_sum_shapes
 
 
 def _is_none(x) -> bool:
@@ -290,9 +290,9 @@ class BinnedTrispectrumSums(AbstractTrispectrumSums, strict=True):
         """
         if self.shell_3 is None or self.shell_4 is None:
             return self
-        from .multipoles import _on_diagonal
+        from .multipoles import on_diagonal
 
-        index = jnp.asarray(_on_diagonal(self.shell_1, self.shell_2, self.shell_3, self.shell_4))
+        index = jnp.asarray(on_diagonal(self.shell_1, self.shell_2, self.shell_3, self.shell_4))
         n_pairs, n_shells = len(self._pair_shape), self.shell_1.ndim
 
         def pick(x):
@@ -318,7 +318,7 @@ class BinnedTrispectrumSums(AbstractTrispectrumSums, strict=True):
 # Grid builders are compiled: called eagerly, each runs as one fused program; inside a
 # user's `jit` the inner `jit` is inlined, so the arrays are still generated in the program.
 @functools.partial(jax.jit, static_argnums=0)
-def _half_frequency_gather(real_shape):
+def half_frequency_gather(real_shape):
     """For each wavevector K of the rfftn grid, the flat rfftn index of K / 2 and whether
     K / 2 is a grid point (every component of K even). K / 2 stays in the stored half."""
     rfftn_shape = (*real_shape[:-1], real_shape[-1] // 2 + 1)
@@ -335,7 +335,7 @@ def _half_frequency_gather(real_shape):
     return flat, even
 
 
-def _overlap(field, shell, shell_index, half_index, half_even, n_dims):
+def equal_shell_overlap(field, shell, shell_index, half_index, half_even, n_dims):
     """field(K / 2)^2 where K / 2 lies on `shell`, else 0, with any leading axes of
     `field`; and the indicator itself. These are the terms that both disconnected
     pairings of an equal-shell quadrilateral share (p1 = p2 = p3 = p4 = K / 2)."""
@@ -463,7 +463,9 @@ def _compute_disconnected_cross_pairs(
                 a == b,
                 lambda: (
                     2 * sum_once
-                    - _overlap(spectrum, a, shell_index, half_index, half_even, n_dims)[0].real
+                    - equal_shell_overlap(spectrum, a, shell_index, half_index, half_even, n_dims)[
+                        0
+                    ].real
                     / n_points**2
                 ),
                 lambda: sum_once,
@@ -586,7 +588,7 @@ def _make_setup(
     if leg_angle_order == 2 and frequencies is None:
         raise ValueError("`leg_angle_order = 2` needs `frequencies`.")
     bins = make_shell_bins(rfftn_shape, minimum_frequency, maximum_frequency, shell_width)
-    half_index, half_even = (jnp.asarray(x) for x in _half_frequency_gather(real_shape))
+    half_index, half_even = (jnp.asarray(x) for x in half_frequency_gather(real_shape))
     # Weights on the first leg. For the leg-angle multipole, an orthonormal basis E_m
     # of traceless symmetric matrices, read as w_m(p) = p^T E_m p, gives
     # sum_m w_m(p1) w_m(p3) = (p1 . p3)^2 - 1 / ndim (the addition theorem).
@@ -643,7 +645,9 @@ def _compute_sums(
         return jnp.fft.irfftn(jnp.where(on_shell, fields[chosen], 0.0), s=real_shape, axes=axes)
 
     def overlap(shell):  # the equal-shell terms of F1 F2*, |F1|^2, |F2|^2 on one shell
-        return _overlap(fields[2:5], shell, shell_index, half_index, half_even, n_dims)[0]
+        return equal_shell_overlap(fields[2:5], shell, shell_index, half_index, half_even, n_dims)[
+            0
+        ]
 
     # Per pair, every real-space product the sums need is field `first[n]` on shell a times
     # field `second[n]` on shell b, all transformed in one batched forward FFT:
@@ -759,7 +763,7 @@ def _compute_counts(
         return jnp.fft.irfftn(jnp.where(shell_index == shell, unit, 0.0), s=real_shape, axes=axes)
 
     def doubled(shell):  # where K / 2 lies on the shell: the equal-shell terms
-        return _overlap(unit, shell, shell_index, half_index, half_even, n_dims)[1]
+        return equal_shell_overlap(unit, shell, shell_index, half_index, half_even, n_dims)[1]
 
     general = positions.shape[1] == 4
 
@@ -928,7 +932,7 @@ def _compute_pair_sums(
     def disconnected(field, a, b, sum_once):
         # Equal shells pair up two ways with equal sums; p1 = p2 terms are counted once.
         double = (a == b).astype(sum_once.dtype)
-        over, _ = _overlap(field, a, shell_index, half_index, half_even, n_dims)
+        over, _ = equal_shell_overlap(field, a, shell_index, half_index, half_even, n_dims)
         return sum_once * (1 + double) - double * over.real / n_points**2
 
     def per_input(arrays, a, b):
@@ -1087,7 +1091,7 @@ def _compute_sums_four(
     return jax.lax.map(one, positions, batch_size=shell_batch_size)
 
 
-def _compute_trispectrum_sums(
+def compute_trispectrum_sums(
     rfft_spectrum_1: Inexact[Array, "z_dim y_dim x_dim"] | Inexact[Array, "y_dim x_dim"],
     rfft_spectrum_2: Inexact[Array, "z_dim y_dim x_dim"] | Inexact[Array, "y_dim x_dim"] | None,
     radial_frequencies: Float[Array | np.ndarray, "*rfftn_shape"],
@@ -1179,7 +1183,7 @@ def _compute_trispectrum_sums(
     # (never captured as constants), and outside it they are cheap to rebuild.
     setup = build_setup()
     for pair in shell_pairs + (second_pairs if general else []):
-        _check_shell_pair(*pair, setup.bins)
+        check_shell_pair(*pair, setup.bins)
 
     shells = sorted({k for pair in shell_pairs + second_pairs for k in pair})
     position = {k: n for n, k in enumerate(shells)}
@@ -1467,7 +1471,7 @@ def _traceless_basis_weights(directions):
     )
 
 
-def _check_shell_pair(shell_1, shell_2, bins):
+def check_shell_pair(shell_1, shell_2, bins):
     # Only checked for concrete shells, so the function stays traceable over them.
     try:
         shell_1, shell_2 = int(shell_1), int(shell_2)

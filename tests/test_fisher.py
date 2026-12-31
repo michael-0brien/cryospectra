@@ -10,9 +10,9 @@ import pytest
 
 import cryospectra
 from cryospectra import GridDeconvolution, HarmonicBasis, MultipolePowerspectrum, deconvolve
-from cryospectra._engines.fisher import fisher_matrix_of, grid_key
+from cryospectra._engines.fisher import _fisher_matrix_of, _grid_key
+from cryospectra._engines.internal import unit_directions
 from cryospectra._engines.power_multipoles import _fisher_matrices
-from cryospectra._engines.shells import unit_directions
 
 
 jax.config.update("jax_enable_x64", True)
@@ -29,8 +29,8 @@ def _matrices(estimator, *legs):
     """The response matrices `GridDeconvolution` inverts, from the private engine functions."""
     grid = estimator.grid
     if not legs:
-        return _fisher_matrices(*grid_key(grid), estimator.basis)
-    return np.stack([fisher_matrix_of(grid_key(grid), estimator.basis, tuple(legs))])[0]
+        return _fisher_matrices(*_grid_key(grid), estimator.basis)
+    return np.stack([_fisher_matrix_of(_grid_key(grid), estimator.basis, tuple(legs))])[0]
 
 
 def _setting(shape):

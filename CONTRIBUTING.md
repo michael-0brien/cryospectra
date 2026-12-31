@@ -102,13 +102,18 @@ CI checks that the site builds. It is deployed to GitHub Pages when a release is
 - **Types and shapes.** Modules use `strict=True`; arrays are annotated with jaxtyping; `pyright`
   reports no errors on `src`. Compiled internals use `eqx.filter_jit`.
 - **Full precision.** Every JAX matrix product (`jnp.matmul`, `jnp.einsum`, `jnp.tensordot`;
-  never a bare `@` on JAX arrays) passes `precision=EXACT` from `_precision.py`, so that float32
+  never a bare `@` on JAX arrays) passes `precision=EXACT` from `_internal.py`, so that float32
   on a GPU does not run in TF32. The one exception is the multipole contraction, whose precision
   the user chooses with `XLAKernels(precision=...)`. `tests/test_precision.py` checks the traced
   programs.
 - **Transforms.** Everything works under `jax.jit` and `eqx.filter_jit`. Arrays that set shapes
   (shells, pairs, group labels) must be concrete and are read with NumPy; host-side constants are
   built under `jax.ensure_compile_time_eval()`, so they work when first reached inside a trace.
+- **Private and shared names.** A module-level name without a leading underscore is imported
+  from its module elsewhere: by `cryospectra/__init__.py` (the public API) or by a sibling
+  module. A name used only in its own module starts with an underscore. Helpers shared across
+  the package live in `_internal.py`, and those shared by the engines in `_engines/internal.py`.
+  `tests/test_naming.py` checks this.
 - **Names.** Inputs are rfft spectra: `rfft_spectrum_1` and `rfft_spectrum_2` as arguments,
   `rfft_1` and `rfft_2` as local names in examples. "Map" means an image (2D) or a volume (3D).
 - **Docstrings** describe arguments and returns, and the conventions a result follows.

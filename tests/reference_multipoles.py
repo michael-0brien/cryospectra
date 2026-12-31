@@ -15,10 +15,10 @@ real or imaginary part). In 2D every multipole is real.
 
 import numpy as np
 
-from cryospectra._engines.shells import make_shell_bins
+from cryospectra._engines.internal import make_shell_bins
 from cryospectra._isotropic_basis import (
-    evaluate_basis_function,
-    evaluate_basis_function_2d,
+    _evaluate_basis_function,
+    _evaluate_basis_function_2d,
     is_parity_odd,
 )
 
@@ -61,7 +61,7 @@ def brute_force_multipoles(x1, x2, shell_pair, multipole_list, shell_width=None)
         B = np.broadcast_to(p2[:, None], (n, n, d))
         C = np.broadcast_to(p1[None, :], (n, n, d))
         for ch in multipole_list:
-            evaluate = evaluate_basis_function_2d if len(ch) == 4 else evaluate_basis_function
+            evaluate = _evaluate_basis_function_2d if len(ch) == 4 else _evaluate_basis_function
             P = evaluate(ch, A, B, C)
             diag = np.diagonal(P)
             out[ch] += [
@@ -116,7 +116,7 @@ def _pair_sums(fa, fb, routes_a, routes_b, k, multipole_list):
         C = np.broadcast_to(p3[None, :], (n, m, dim))
         terms = prod_a[:, None] * np.conj(prod_b)[None, :]
         for ch in multipole_list:
-            evaluate = evaluate_basis_function_2d if len(ch) == 4 else evaluate_basis_function
+            evaluate = _evaluate_basis_function_2d if len(ch) == 4 else _evaluate_basis_function
             P = evaluate(ch, A, B, C)
             out[ch] += [np.sum(terms * P), np.sum(terms * P * match)]
     return out

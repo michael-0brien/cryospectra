@@ -12,10 +12,10 @@ from cryospectra import HarmonicBasis
 from cryospectra._basis.spherical_harmonics import real_spherical_harmonics
 from cryospectra._isotropic_basis import (
     _cartesian_basis_function,
+    _evaluate_basis_function,
+    _evaluate_basis_function_2d,
     _random_directions,
     coupling,
-    evaluate_basis_function,
-    evaluate_basis_function_2d,
     is_parity_odd,
     multipoles,
     multipoles_2d,
@@ -53,7 +53,7 @@ def test_there_are_fifteen_multipoles_four_odd():
 @pytest.mark.parametrize("multipole", multipoles())
 def test_basis_function_properties(multipole):
     a, b, c = (_random_directions(400, RNG) for _ in range(3))
-    P = evaluate_basis_function(multipole, a, b, c)
+    P = _evaluate_basis_function(multipole, a, b, c)
     # matches its Cartesian formula up to one constant
     cartesian = _cartesian_basis_function(multipole, a, b, c)
     ratio = P / cartesian
@@ -61,11 +61,13 @@ def test_basis_function_properties(multipole):
     # unchanged by a rotation of all three directions
     R = Rotation.random(random_state=3).as_matrix()
     np.testing.assert_allclose(
-        evaluate_basis_function(multipole, a @ R.T, b @ R.T, c @ R.T), P, atol=1e-10
+        _evaluate_basis_function(multipole, a @ R.T, b @ R.T, c @ R.T), P, atol=1e-10
     )
     # inversion multiplies by (-1)^(l1 + l2 + l3)
     sign = -1 if is_parity_odd(multipole) else 1
-    np.testing.assert_allclose(evaluate_basis_function(multipole, -a, -b, -c), sign * P, atol=1e-12)
+    np.testing.assert_allclose(
+        _evaluate_basis_function(multipole, -a, -b, -c), sign * P, atol=1e-12
+    )
     # normalized: the mean of P^2 over directions is sum G^2 / (4 pi)^3 = 1
     np.testing.assert_allclose(np.sum(coupling(multipole) ** 2), (4 * np.pi) ** 3)
 
@@ -76,13 +78,13 @@ def test_closed_forms():
     # P_{l l 0}(a, b, c) = sqrt(2l + 1) P_l(a . b)
     for order in (1, 2):
         np.testing.assert_allclose(
-            evaluate_basis_function((order, order, 0), a, b, c),
+            _evaluate_basis_function((order, order, 0), a, b, c),
             np.sqrt(2 * order + 1) * eval_legendre(order, mu),
             atol=1e-10,
         )
     # P_111 is proportional to the triple product, positive for a right-handed triad
     triple = np.sum(a * np.cross(b, c), 1)
-    ratio = evaluate_basis_function((1, 1, 1), a, b, c) / triple
+    ratio = _evaluate_basis_function((1, 1, 1), a, b, c) / triple
     assert np.std(ratio) < 1e-9 and np.mean(ratio) > 0
 
 
@@ -121,7 +123,7 @@ def test_reference_monopole_matches_compute_4fsc(reference):
         *PAIR,
         real_shape=SHAPE,
     ).sum_wavevector_bins()
-    n2 = np.prod(SHAPE) ** 2  # _compute_trispectrum_sums's sums carry 1 / n_points^2
+    n2 = np.prod(SHAPE) ** 2  # compute_trispectrum_sums's sums carry 1 / n_points^2
     expected = n2 * np.array(
         [
             result.cross,
@@ -196,7 +198,7 @@ def test_estimator_matches_brute_force(shape, pair):
     result = legacy.compute_4fsc_multipoles(
         jnp.fft.rfftn(x1), jnp.fft.rfftn(x2), make_frequencies(shape), *pair, real_shape=shape
     )
-    n2 = np.prod(shape) ** 2  # sums are divided by n_points^2, as in _compute_trispectrum_sums
+    n2 = np.prod(shape) ** 2  # sums are divided by n_points^2, as in compute_trispectrum_sums
     for i, ch in enumerate(result._labels):
         got = n2 * np.array([float(getattr(result, name)[i]) for name in TERMS])
         np.testing.assert_allclose(
@@ -249,16 +251,16 @@ def test_2d_basis_function_properties(multipole):
         )
 
     a, b, c = unit(300), unit(300), unit(300)
-    P = evaluate_basis_function_2d(multipole, a, b, c)
+    P = _evaluate_basis_function_2d(multipole, a, b, c)
     np.testing.assert_allclose(
-        evaluate_basis_function_2d(multipole, rotate(a, 0.8), rotate(b, 0.8), rotate(c, 0.8)),
+        _evaluate_basis_function_2d(multipole, rotate(a, 0.8), rotate(b, 0.8), rotate(c, 0.8)),
         P,
         atol=1e-12,
     )
     mirror = np.array([-1.0, 1.0])
     sign = -1 if is_parity_odd(multipole) else 1
     np.testing.assert_allclose(
-        evaluate_basis_function_2d(multipole, a * mirror, b * mirror, c * mirror),
+        _evaluate_basis_function_2d(multipole, a * mirror, b * mirror, c * mirror),
         sign * P,
         atol=1e-12,
     )

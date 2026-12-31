@@ -4,10 +4,10 @@ the TSC.
 
 Adapted from `cryojax.ndimage.compute_fourier_shell_correlation` and its helper
 `_compute_fourier_correlation` (cryojax, commit 5aed5f2), copyright the cryojax
-developers, licensed under the GNU Affero General Public License v3.0. The shells,
-Hermitian weights and binned sums are cryospectra's own (see `_engines/shells.py`), so the
-FSC and the TSC of the same inputs use identical shells; with the default width they
-reproduce cryojax's bins.
+developers, licensed under the GNU Affero General Public License v3.0. The shells, Hermitian
+weights and binned sums are cryospectra's own (see `cryospectra/_engines/internal.py`), so the FSC
+and the TSC of the same inputs use identical shells; with the default width they reproduce
+cryojax's bins.
 """
 
 import math
@@ -15,7 +15,12 @@ import math
 import jax.numpy as jnp
 from jaxtyping import Array, Float, Inexact
 
-from ._engines.shells import make_mode_weights, make_shell_bins, make_shell_indices, sum_in_shells
+from cryospectra._engines.internal import (
+    make_mode_weights,
+    make_shell_bins,
+    make_shell_indices,
+    sum_in_shells,
+)
 
 
 def compute_fsc(

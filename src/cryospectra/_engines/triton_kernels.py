@@ -3,8 +3,8 @@
 
 Two JAX primitives, each linear in every argument, so that every transform runs in Triton:
 
-- `contract_p(a, b, c)`: R[i, j, k] = sum_x a[i, x] b[j, x] c[k, x].
-- `expand_p(g, u, v)`: out[i, x] = sum_jk g[i, j, k] u[j, x] v[k, x], the transpose of
+- `_contract_p(a, b, c)`: R[i, j, k] = sum_x a[i, x] b[j, x] c[k, x].
+- `_expand_p(g, u, v)`: out[i, x] = sum_jk g[i, j, k] u[j, x] v[k, x], the transpose of
   `contract` in any one leg.
 
 Each kernel forms the products of two legs in registers, a block of grid points at a time,
@@ -33,7 +33,7 @@ from jax.core import ShapedArray
 from jax.extend.core import Primitive
 from jax.interpreters import ad, batching, mlir
 
-from .kernels import _complex_matmul, _contract_legs_xla, _matmul
+from .kernels import complex_matmul, contract_legs_xla, real_matmul
 
 
 # ---------------------------------------------------------------- the kernels
@@ -265,7 +265,7 @@ def _with_ones(x):
 
 
 def _contract_xla(a, b, c, *, ones, max_elements, precision):
-    return _contract_legs_xla(a, b, _with_ones(c) if ones else c, None, max_elements, precision)
+    return contract_legs_xla(a, b, _with_ones(c) if ones else c, None, max_elements, precision)
 
 
 def _expand_xla(g, u, v, *, ones, max_elements, precision):
@@ -274,11 +274,11 @@ def _expand_xla(g, u, v, *, ones, max_elements, precision):
     n_a, n_u, n_v, size = g.shape[0], u.shape[0], v.shape[0], u.shape[1]
     chunk = max(1, min(size, max_elements // (n_u * n_v)))
     n_full = size // chunk
-    matmul = _complex_matmul if jnp.issubdtype(g.dtype, jnp.complexfloating) else _matmul
+    product = complex_matmul if jnp.issubdtype(g.dtype, jnp.complexfloating) else real_matmul
     flat_g = g.reshape(n_a, n_u * n_v)
 
     def block(x, y):
-        return matmul(flat_g, (x[:, None] * y[None]).reshape(n_u * n_v, -1), precision)
+        return product(flat_g, (x[:, None] * y[None]).reshape(n_u * n_v, -1), precision)
 
     def step(t, out):
         x, y = (jax.lax.dynamic_slice_in_dim(w, t * chunk, chunk, axis=1) for w in (u, v))
@@ -309,21 +309,21 @@ def _expand_cuda(g, u, v, *, ones, max_elements, precision):
 
 # ---------------------------------------------------------------- the primitives
 
-contract_p = Primitive("cryospectra_contract")
-expand_p = Primitive("cryospectra_expand")
+_contract_p = Primitive("cryospectra_contract")
+_expand_p = Primitive("cryospectra_expand")
 
 for _p, _xla, _cuda in (
-    (contract_p, _contract_xla, _contract_cuda),
-    (expand_p, _expand_xla, _expand_cuda),
+    (_contract_p, _contract_xla, _contract_cuda),
+    (_expand_p, _expand_xla, _expand_cuda),
 ):
     mlir.register_lowering(_p, mlir.lower_fun(_xla, multiple_results=False))
     mlir.register_lowering(_p, mlir.lower_fun(_cuda, multiple_results=False), platform="cuda")
     _p.def_impl(lambda *args, _p=_p, **params: jax.jit(functools.partial(_p.bind, **params))(*args))
 
-contract_p.def_abstract_eval(
+_contract_p.def_abstract_eval(
     lambda a, b, c, *, ones, **_: ShapedArray((a.shape[0], b.shape[0], c.shape[0] + ones), a.dtype)
 )
-expand_p.def_abstract_eval(lambda g, u, v, **_: ShapedArray((g.shape[0], u.shape[1]), g.dtype))
+_expand_p.def_abstract_eval(lambda g, u, v, **_: ShapedArray((g.shape[0], u.shape[1]), g.dtype))
 
 
 def _total(terms, like):
@@ -331,7 +331,7 @@ def _total(terms, like):
 
 
 def _contract_jvp(primals, tangents, **params):
-    out = contract_p.bind(*primals, **params)
+    out = _contract_p.bind(*primals, **params)
     terms = []
     for slot, tangent in enumerate(tangents):
         if type(tangent) is ad.Zero:
@@ -339,9 +339,9 @@ def _contract_jvp(primals, tangents, **params):
         args = list(primals)
         args[slot] = tangent
         if slot < 2:
-            terms.append(contract_p.bind(*args, **params))
+            terms.append(_contract_p.bind(*args, **params))
             continue
-        term = contract_p.bind(*args, **{**params, "ones": False})  # the ones column is constant
+        term = _contract_p.bind(*args, **{**params, "ones": False})  # the ones column is constant
         if params["ones"]:
             term = jnp.concatenate([term, jnp.zeros((*term.shape[:2], 1), term.dtype)], axis=-1)
         terms.append(term)
@@ -350,7 +350,7 @@ def _contract_jvp(primals, tangents, **params):
 
 def _expand_jvp(primals, tangents, **params):
     g, u, _ = primals
-    out = expand_p.bind(*primals, **params)
+    out = _expand_p.bind(*primals, **params)
     terms = []
     for slot, tangent in enumerate(tangents):
         if type(tangent) is ad.Zero:
@@ -358,10 +358,10 @@ def _expand_jvp(primals, tangents, **params):
         if slot < 2:
             args = list(primals)
             args[slot] = tangent
-            terms.append(expand_p.bind(*args, **params))
+            terms.append(_expand_p.bind(*args, **params))
         else:  # the ones row of v is constant
             g_v = g[..., :-1] if params["ones"] else g
-            terms.append(expand_p.bind(g_v, u, tangent, **{**params, "ones": False}))
+            terms.append(_expand_p.bind(g_v, u, tangent, **{**params, "ones": False}))
     return out, _total(terms, out)
 
 
@@ -376,11 +376,11 @@ def _contract_transpose(ct, a, b, c, **params):
         return None, None, None
     slot = _linear_slot((a, b, c))
     if slot == 0:
-        return expand_p.bind(ct, b, c, **params), None, None
+        return _expand_p.bind(ct, b, c, **params), None, None
     if slot == 1:
-        return None, expand_p.bind(ct.transpose(1, 0, 2), a, c, **params), None
+        return None, _expand_p.bind(ct.transpose(1, 0, 2), a, c, **params), None
     assert not params["ones"], "affine in c: its JVP has ones=False"
-    return None, None, expand_p.bind(ct.transpose(2, 0, 1), a, b, **params)
+    return None, None, _expand_p.bind(ct.transpose(2, 0, 1), a, b, **params)
 
 
 def _expand_transpose(ct, g, u, v, **params):
@@ -388,11 +388,11 @@ def _expand_transpose(ct, g, u, v, **params):
         return None, None, None
     slot = _linear_slot((g, u, v))
     if slot == 0:
-        return contract_p.bind(ct, u, v, **params), None, None
+        return _contract_p.bind(ct, u, v, **params), None, None
     if slot == 1:
-        return None, expand_p.bind(g.transpose(1, 0, 2), ct, v, **params), None
+        return None, _expand_p.bind(g.transpose(1, 0, 2), ct, v, **params), None
     assert not params["ones"], "affine in v: its JVP has ones=False"
-    return None, None, expand_p.bind(g.transpose(2, 0, 1), ct, u, **params)
+    return None, None, _expand_p.bind(g.transpose(2, 0, 1), ct, u, **params)
 
 
 def _map_batch(p, args, batched, params):
@@ -415,11 +415,11 @@ def _batch_first(args, dims):
 def _contract_batch(args, dims, **params):
     args, batched = _batch_first(args, dims)
     if len(batched) > 1 or (batched == [2] and params["ones"]):
-        return _map_batch(contract_p, args, batched, params)
+        return _map_batch(_contract_p, args, batched, params)
     slot = batched[0]  # the batch folds into that leg's components
     size, n = args[slot].shape[:2]
     args[slot] = args[slot].reshape(size * n, -1)
-    out = contract_p.bind(*args, **params)
+    out = _contract_p.bind(*args, **params)
     out = out.reshape(out.shape[:slot] + (size, n) + out.shape[slot + 1 :])
     return jnp.moveaxis(out, slot, 0), 0
 
@@ -427,25 +427,25 @@ def _contract_batch(args, dims, **params):
 def _expand_batch(args, dims, **params):
     args, batched = _batch_first(args, dims)
     if len(batched) > 1:
-        return _map_batch(expand_p, args, batched, params)
+        return _map_batch(_expand_p, args, batched, params)
     slot = batched[0]
     if slot == 0:  # a batch of g: more rows
         g = args[0]
-        out = expand_p.bind(g.reshape(-1, *g.shape[2:]), *args[1:], **params)
+        out = _expand_p.bind(g.reshape(-1, *g.shape[2:]), *args[1:], **params)
         return out.reshape(g.shape[0], g.shape[1], -1), 0
     size, n, points = args[slot].shape  # a batch of one leg: more points, the other repeated
     args[slot] = jnp.moveaxis(args[slot], 0, 1).reshape(n, size * points)
     args[3 - slot] = jnp.tile(args[3 - slot], (1, size))
-    out = expand_p.bind(*args, **params)
+    out = _expand_p.bind(*args, **params)
     return jnp.moveaxis(out.reshape(-1, size, points), 1, 0), 0
 
 
-ad.primitive_jvps[contract_p] = _contract_jvp
-ad.primitive_jvps[expand_p] = _expand_jvp
-ad.primitive_transposes[contract_p] = _contract_transpose
-ad.primitive_transposes[expand_p] = _expand_transpose
-batching.primitive_batchers[contract_p] = _contract_batch
-batching.primitive_batchers[expand_p] = _expand_batch
+ad.primitive_jvps[_contract_p] = _contract_jvp
+ad.primitive_jvps[_expand_p] = _expand_jvp
+ad.primitive_transposes[_contract_p] = _contract_transpose
+ad.primitive_transposes[_expand_p] = _expand_transpose
+batching.primitive_batchers[_contract_p] = _contract_batch
+batching.primitive_batchers[_expand_p] = _expand_batch
 
 
 # ---------------------------------------------------------------- the engines' operation
@@ -458,7 +458,7 @@ def contract_legs(a, b, c, n_points, *, precision, max_elements):
     dtype = jnp.result_type(a, b, c)
     a, b, c = (x.astype(dtype) for x in (a, b, c))
     ones = n_points is not None
-    table = contract_p.bind(a, b, c, ones=ones, max_elements=max_elements, precision=precision)
+    table = _contract_p.bind(a, b, c, ones=ones, max_elements=max_elements, precision=precision)
     if ones:
         table = table[..., :-1] - table[..., -1:] * c.sum(-1) / n_points
     return table

@@ -11,21 +11,18 @@ from typing import Literal
 import jax
 import jax.numpy as jnp
 import numpy as np
-from jaxtyping import Array, Float, Inexact, Int
+from jaxtyping import Array, Float, Inexact
 
 from ._basis import HarmonicBasis
-from ._engines.sums import concrete_indices
+from ._engines.internal import concrete_indices
 from ._estimators.bispectrum import BinnedBispectrum, MultipoleBispectrum
 from ._estimators.deconvolution import AbstractDeconvolution, deconvolve
 from ._estimators.powerspectrum import BinnedPowerspectrum, MultipolePowerspectrum
-from ._estimators.statistics import Normalization, correlate_shells, estimate_polyspectrum
+from ._estimators.statistics import correlate_shells, estimate_polyspectrum
 from ._estimators.trispectrum import BinnedTrispectrum, MultipoleTrispectrum
-from ._execution import ExecutionOptions, _resolve_execution
+from ._execution import ExecutionOptions, resolve_execution
 from ._grid import FrequencyGrid
-
-
-Pairs = tuple[Int[np.ndarray, " n_pairs"], Int[np.ndarray, " n_pairs"]]
-Shells = int | Int[np.ndarray, "..."]
+from ._internal import Normalization, Pairs, Shells
 
 
 def _is_batched(grid: FrequencyGrid, x) -> bool:
@@ -359,7 +356,7 @@ def tsc(
     pairs.
     """
     pairs = _two_inputs(grid, rfft_spectrum_1, rfft_spectrum_2, pairs)
-    execution = _resolve_execution(execution)
+    execution = resolve_execution(execution)
     if pairing not in ("self", "cross"):
         raise ValueError(
             '`pairing` is "self" (each map\'s pair map, Q_AA against Q_BB) or "cross" (pair maps '

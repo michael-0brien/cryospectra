@@ -11,26 +11,17 @@ from jaxtyping import Array, Inexact, Int
 
 from .._basis import HarmonicBasis
 from .._engines.fisher import configuration_of
+from .._engines.internal import concrete_indices, make_mode_weights
 from .._engines.multipoles import (
     MultipoleTrispectrumSums,
-    _compute_multipole_sums,
-    _multipole_counts,
+    compute_multipole_sums,
+    multipole_counts,
 )
-from .._engines.shells import make_mode_weights
-from .._engines.sums import concrete_indices
-from .._engines.trispectrum import BinnedTrispectrumSums, _compute_trispectrum_sums
-from .._execution import ExecutionOptions, _resolve_execution
+from .._engines.trispectrum import BinnedTrispectrumSums, compute_trispectrum_sums
+from .._execution import ExecutionOptions, resolve_execution
 from .._grid import FrequencyGrid
+from .._internal import FrozenShells, Pairs, Shells
 from .base import AbstractEstimator
-
-
-Shells = int | Int[np.ndarray, "..."]
-Pairs = tuple[Int[np.ndarray, " n_pairs"], Int[np.ndarray, " n_pairs"]]
-
-
-FrozenShells = int | tuple
-"""Shell indices stored on an estimator, as an int or nested tuple: hashable, so that they can
-be static fields. `np.asarray` restores the array."""
 
 
 def _freeze(shells) -> FrozenShells:
@@ -108,7 +99,7 @@ class BinnedTrispectrum(AbstractEstimator, strict=True):
         if parity not in ("even", "both"):
             raise ValueError("`parity` is 'even' or 'both' (which adds the parity-odd sum).")
         self.parity = parity
-        self.execution = _resolve_execution(execution)
+        self.execution = resolve_execution(execution)
 
     def __call__(
         self,
@@ -146,7 +137,7 @@ class BinnedTrispectrum(AbstractEstimator, strict=True):
         if rfft_spectrum_2 is None and pairs is None:
             rfft_spectrum_2 = rfft_spectrum_1  # one input fills all four legs
         grid = self.grid
-        return _compute_trispectrum_sums(
+        return compute_trispectrum_sums(
             rfft_spectrum_1,
             rfft_spectrum_2,
             grid.radial_frequencies,
@@ -226,7 +217,7 @@ class MultipoleTrispectrum(AbstractEstimator, strict=True):
         self.shell_4 = None if fourth is None else _freeze(fourth)
         self.basis = HarmonicBasis() if basis is None else basis
         self.basis._labels(len(grid.real_shape), 3)  # raises for a basis unusable with three legs
-        self.execution = _resolve_execution(execution)
+        self.execution = resolve_execution(execution)
 
     @property
     def multipole_names(self) -> tuple[str, ...]:
@@ -244,7 +235,7 @@ class MultipoleTrispectrum(AbstractEstimator, strict=True):
         """The engine's six sums for one set of inputs."""
         grid = self.grid
         free_fourth = self.shell_3 is not None and self.shell_4 is None
-        return _compute_multipole_sums(
+        return compute_multipole_sums(
             rfft_1,
             rfft_2,
             grid.frequencies,
@@ -335,7 +326,7 @@ class MultipoleTrispectrum(AbstractEstimator, strict=True):
             positions = [[a, b, a, b] for a, b in positions]
         elif len(given) == 3:
             positions = [[a, b, c, c] for a, b, c in positions]
-        counts = _multipole_counts(
+        counts = multipole_counts(
             grid.shell_indices,
             make_mode_weights(grid.rfftn_shape, grid.real_shape).astype(jnp.real(sums_6[0]).dtype),
             jnp.asarray(distinct),

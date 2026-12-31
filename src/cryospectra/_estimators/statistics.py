@@ -11,6 +11,7 @@ from .._engines.bispectrum import (
     MultipoleBispectrumSums,
     binned_bispectrum,
 )
+from .._engines.internal import safe_correlation
 from .._engines.multipoles import MultipoleTrispectrumSums
 from .._engines.power_multipoles import (
     MultipolePowerspectrumSums,
@@ -18,12 +19,9 @@ from .._engines.power_multipoles import (
     powerspectrum_multipoles,
 )
 from .._engines.powerspectrum import BinnedPowerspectrumSums, binned_powerspectrum, fsc as _fsc
-from .._engines.sums import safe_correlation
 from .._engines.trispectrum import BinnedTrispectrumSums
+from .._internal import Normalization
 from .._statistics import binned_trispectrum, multipole_trispectrum, tsc as _tsc, tsc_multipoles
-
-
-Normalization = Literal["configurations", "power"]  # what a polyspectrum is relative to
 
 
 @overload
@@ -94,10 +92,10 @@ def correlate_shells(
                 "cross-bispectra of several maps, with `estimate_polyspectrum`."
             )
         case BinnedTrispectrumSums():
-            _require_diagonal(sums)
+            require_diagonal(sums)
             return _tsc(sums, connected, minimum_connected_fraction, "even")
         case MultipoleTrispectrumSums():
-            _require_diagonal(sums)
+            require_diagonal(sums)
             return tsc_multipoles(sums, connected)[..., 0]  # the monopole: the TSC
         case _:
             raise TypeError(
@@ -106,7 +104,7 @@ def correlate_shells(
             )
 
 
-def _require_diagonal(sums) -> None:
+def require_diagonal(sums) -> None:
     """A TSC is a shell correlation only on the diagonal: map 2's legs on map 1's shells
     (in either order), so that the two pair maps are objects of the same kind."""
     if sums.shell_3 is None and sums.shell_4 is None:

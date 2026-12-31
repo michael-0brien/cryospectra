@@ -9,8 +9,9 @@ from .._basis import HarmonicBasis
 from .._engines.power_multipoles import MultipolePowerspectrumSums
 from .._engines.powerspectrum import BinnedPowerspectrumSums
 from .._engines.trispectrum import BinnedTrispectrumSums
-from .._execution import ExecutionOptions, _resolve_execution
+from .._execution import ExecutionOptions, resolve_execution
 from .._grid import FrequencyGrid
+from .._internal import Pairs
 from .base import AbstractEstimator
 from .powerspectrum import BinnedPowerspectrum, MultipolePowerspectrum
 from .trispectrum import BinnedTrispectrum
@@ -28,9 +29,6 @@ def _stack_size(grid: FrequencyGrid, maps: Array) -> int:
             "every pair."
         )
     return maps.shape[0]
-
-
-Pairs = tuple[np.ndarray, np.ndarray]
 
 
 def _compare(estimator, grid: FrequencyGrid, maps, other, pairs: Pairs | None, ids):
@@ -66,7 +64,7 @@ class BinnedFSC(AbstractEstimator, strict=True):
 
     def __init__(self, grid: FrequencyGrid, *, execution: ExecutionOptions | None = None):
         self.grid = grid
-        self.execution = _resolve_execution(execution)
+        self.execution = resolve_execution(execution)
 
     def __call__(
         self,
@@ -142,7 +140,7 @@ class BinnedTSC(AbstractEstimator, strict=True):
             )
         self.grid = grid
         self.estimator = BinnedTrispectrum(
-            grid, shell_1, shell_2, execution=_resolve_execution(execution)
+            grid, shell_1, shell_2, execution=resolve_execution(execution)
         )
 
     @property
@@ -200,7 +198,7 @@ class MultipoleFSC(AbstractEstimator, strict=True):
     ):
         self.grid = grid
         self.basis = basis
-        self.execution = _resolve_execution(execution)
+        self.execution = resolve_execution(execution)
 
     @property
     def multipole_names(self) -> tuple[str, ...]:

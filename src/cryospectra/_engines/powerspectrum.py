@@ -9,8 +9,13 @@ import numpy as np
 from jaxtyping import Array, Float, Inexact, Int
 
 from .._grid import FrequencyGrid
-from .shells import make_mode_weights, sum_in_shells
-from .sums import concrete_indices, safe_correlation, safe_divide
+from .internal import (
+    concrete_indices,
+    make_mode_weights,
+    safe_correlation,
+    safe_divide,
+    sum_in_shells,
+)
 
 
 class BinnedPowerspectrumSums(eqx.Module, strict=True):
@@ -148,7 +153,7 @@ def fsc(sums: BinnedPowerspectrumSums) -> Float[Array, "*pairs n_shells"]:
     return safe_correlation(sums.cross, sums.self_1, sums.self_2)
 
 
-def _unit_factor(grid_spacing: float, real_shape: tuple[int, ...], order: int) -> float:
+def unit_factor(grid_spacing: float, real_shape: tuple[int, ...], order: int) -> float:
     """`dx^((n - 1) d) / N` for an n-point spectrum, with the continuous convention
     `F(k) ~ dx^d F_DFT(k)` for an unnormalized `rfftn`."""
     n_points, n_dims = float(math.prod(real_shape)), len(real_shape)
@@ -159,6 +164,6 @@ def binned_powerspectrum(sums: BinnedPowerspectrumSums) -> Float[Array, "*pairs 
     """The binned (cross) power spectrum: the shell's sum divided by its number of modes,
     in physical units (volume, or area in 2D, when `grid_spacing` is a length). For one
     input, the cross term is its power spectrum."""
-    return safe_divide(sums.cross, sums.n_modes) * _unit_factor(
+    return safe_divide(sums.cross, sums.n_modes) * unit_factor(
         sums.grid_spacing, sums.real_shape, 2
     )

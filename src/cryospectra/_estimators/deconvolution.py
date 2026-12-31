@@ -11,9 +11,9 @@ import numpy as np
 from .._engines.bispectrum import MultipoleBispectrumSums
 from .._engines.fisher import deconvolve_configurations
 from .._engines.multipoles import MultipoleTrispectrumSums
-from .._engines.power_multipoles import MultipolePowerspectrumSums, _fisher_inverse
+from .._engines.power_multipoles import MultipolePowerspectrumSums, fisher_inverse
 from .._grid import FrequencyGrid
-from .._precision import EXACT
+from .._internal import EXACT
 
 
 MultipoleSumsT = TypeVar(
@@ -52,7 +52,7 @@ class GridDeconvolution(AbstractDeconvolution, strict=True):
             maximum_frequency=maximum_frequency,
         )
         if isinstance(sums, MultipolePowerspectrumSums):
-            inverse = jnp.asarray(_fisher_inverse(grid, sums.basis), sums.cross.dtype)
+            inverse = jnp.asarray(fisher_inverse(grid, sums.basis), sums.cross.dtype)
             changed = {
                 name: jnp.einsum("sab,...sb->...sa", inverse, getattr(sums, name), precision=EXACT)
                 for name in ("cross", "self_1", "self_2")

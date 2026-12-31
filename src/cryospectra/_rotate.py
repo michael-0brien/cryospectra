@@ -1,7 +1,5 @@
 """Rotating multipole sums: the sums of rotated maps, from the sums of the maps."""
 
-from typing import TypeVar
-
 import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, ArrayLike, Float
@@ -10,7 +8,8 @@ from ._basis.rotations import as_rotation
 from ._engines.bispectrum import MultipoleBispectrumSums
 from ._engines.multipoles import MultipoleTrispectrumSums
 from ._engines.power_multipoles import MultipolePowerspectrumSums
-from ._precision import EXACT
+from ._estimators.deconvolution import MultipoleSumsT
+from ._internal import EXACT
 
 
 _LINEAR_FIELDS = {
@@ -25,14 +24,6 @@ _LINEAR_FIELDS = {
     MultipoleBispectrumSums: ("cross",),
     MultipolePowerspectrumSums: ("cross", "self_1", "self_2"),
 }
-
-
-MultipoleSumsT = TypeVar(
-    "MultipoleSumsT",
-    MultipolePowerspectrumSums,
-    MultipoleBispectrumSums,
-    MultipoleTrispectrumSums,
-)
 
 
 def rotate_multipoles(

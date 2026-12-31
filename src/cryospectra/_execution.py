@@ -64,8 +64,9 @@ class BatchSizes(eqx.Module, strict=True):
 class XLAKernels(eqx.Module, strict=True):
     """Run every computation with JAX's own (XLA) operations, on any device: the default.
 
-    The settings apply to the multipole contraction, the step of `MultipoleBispectrum` and
-    `MultipoleTrispectrum` that sums, over the grid, products of three legs' maps.
+    The settings apply to the multipole contraction, the step that sums, over the grid, products
+    of three legs' maps: in `MultipoleTrispectrum`, and in `MultipoleBispectrum` for multipoles
+    that depend on orientation (`max_L > 0`).
 
     **Arguments:**
 
@@ -98,12 +99,12 @@ class XLAKernels(eqx.Module, strict=True):
 class TritonKernels(eqx.Module, strict=True):
     """Run the multipole contraction as fused Triton kernels, on CUDA GPUs.
 
-    Requires `pip install cryospectra[triton-kernels]`. The contraction (the step of
-    `MultipoleBispectrum` and `MultipoleTrispectrum` that sums, over the grid, products of
-    three legs' maps) then forms the products of two legs in registers instead of memory, and
-    so do its derivatives under `jax.grad`, `jax.jvp` and `jax.vmap`. On volumes this is
-    typically faster than `XLAKernels()` and uses less memory; on images it uses less memory
-    but is slightly slower.
+    Requires `pip install cryospectra[triton-kernels]`. The multipole contraction (as for
+    `XLAKernels`) then forms the products of two legs in registers instead of memory, and so do
+    its derivatives under `jax.grad`, `jax.jvp` and `jax.vmap`. For `MultipoleTrispectrum` on
+    volumes this is typically faster than `XLAKernels()` and uses less memory; on images it uses
+    less memory but is slightly slower. For `MultipoleBispectrum`, gradients are faster and the
+    forward pass about as fast.
 
     On a CPU, and in float64, the XLA implementation runs instead, so the same options work
     anywhere. Every other computation uses XLA.
@@ -172,7 +173,7 @@ class ExecutionOptions(eqx.Module, strict=True):
         self.kernels = XLAKernels() if kernels is None else kernels
 
 
-def _resolve_execution(execution: ExecutionOptions | None) -> ExecutionOptions:
+def resolve_execution(execution: ExecutionOptions | None) -> ExecutionOptions:
     """An estimator's `execution` argument: the defaults for `None`, checked otherwise."""
     if execution is None:
         return ExecutionOptions()

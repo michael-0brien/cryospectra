@@ -40,12 +40,12 @@ import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float
 
+from .._internal import EXACT
 from .._isotropic_basis import (
     coupling as _isotropic_coupling,
     multipoles as _trispectrum_3d,
     multipoles_2d,
 )
-from .._precision import EXACT
 from .base import AbstractBasis
 from .rotations import coupling, real_harmonics, wigner_d
 from .spherical_harmonics import MAX_ORDER, real_spherical_harmonics
@@ -153,9 +153,7 @@ class HarmonicBasis(AbstractBasis, strict=True):
     def _inversion_odd(self, n_dims: int, n_legs: int) -> tuple[bool, ...]:
         """Whether each function is odd under inversion, every direction reversed (its sum is
         then imaginary): in 3D, odd l1 + l2 (+ l3); in 2D, odd rotation degree M."""
-        return tuple(
-            _inversion_odd(label, n_dims, n_legs) for label in self._labels(n_dims, n_legs)
-        )
+        return tuple(inversion_odd(label, n_dims, n_legs) for label in self._labels(n_dims, n_legs))
 
     def _blocks(self, n_dims: int, n_legs: int) -> tuple[tuple[int, int, int], ...]:
         """The rotating blocks: (start, size, rotation degree), contiguous in result order."""
@@ -305,7 +303,7 @@ def _parity(label, n_dims: int, n_legs: int) -> str:
     return "odd" if n_legs == 3 and sum(label) % 2 else "even"
 
 
-def _inversion_odd(label, n_dims: int, n_legs: int) -> bool:
+def inversion_odd(label, n_dims: int, n_legs: int) -> bool:
     if isinstance(label, tuple) and label and label[0] == "L":
         return sum(label[1]) % 2 == 1
     if isinstance(label, tuple) and label and label[0] == "M":

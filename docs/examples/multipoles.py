@@ -453,7 +453,7 @@ axs[2].set(
 # more FFTs per configuration. The expansion is **complete**: with every degree up to a limit, the
 # coefficients describe the angular dependence to that resolution in angle. A rotation of the map
 # mixes coefficients only within each rotation degree, by a known matrix, which
-# `rotate_multipoles` applies. In cryospectra, a `HarmonicBasis` chooses the degrees: `max_l` for
+# `rotate_multipoles` applies. In `cryospectra`, a `HarmonicBasis` chooses the degrees: `max_l` for
 # the legs, `max_L` for the rotation degree. In 3D, for the bispectrum:
 
 # %% tags=["show-code"]
