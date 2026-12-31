@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use cryospectra, please cite it as below, along with the works it adapts (see the README)."
+type: software
+title: "cryospectra: higher-order Fourier statistics for cryo-EM in JAX"
+abstract: >-
+  Higher-order Fourier statistics for cryo-EM in JAX: polyspectra and shell correlations beyond
+  the Fourier shell correlation.
+authors:
+  - family-names: "O'Brien"
+    given-names: Michael
+    orcid: "https://orcid.org/0000-0002-7342-4520"
+repository-code: "https://github.com/michael-0brien/cryospectra"
+url: "https://michael-0brien.github.io/cryospectra/"
+license: AGPL-3.0-only
+keywords:
+  - cryo-EM
+  - Fourier shell correlation
+  - polyspectra
+  - bispectrum
+  - trispectrum
+  - higher-order statistics
+  - JAX
