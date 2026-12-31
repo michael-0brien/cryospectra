@@ -9,6 +9,11 @@ authors:
   - family-names: "O'Brien"
     given-names: Michael
     orcid: "https://orcid.org/0000-0002-7342-4520"
+doi: 10.5281/zenodo.25848094
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25848094
+    description: "The Zenodo concept DOI, for every version of cryospectra."
 repository-code: "https://github.com/michael-0brien/cryospectra"
 url: "https://michael-0brien.github.io/cryospectra/"
 license: AGPL-3.0-only
