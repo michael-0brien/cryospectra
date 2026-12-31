@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://github.com/michael-0brien/cryospectra/actions/workflows/ci.yml"><img src="https://github.com/michael-0brien/cryospectra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://michael-0brien.github.io/cryospectra/"><img src="https://img.shields.io/badge/docs-cryospectra-blue" alt="Documentation"></a>
+  <a href="https://doi.org/10.5281/zenodo.25848094"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25848094.svg" alt="DOI"></a>
 </p>
 
 <p align="center"><b>Higher-order Fourier statistics for cryo-EM in JAX: polyspectra and shell correlations.</b></p>
@@ -64,8 +65,24 @@ Every function works with `jax.jit`, `jax.vmap` and `jax.grad`.
 
 ## Citation
 
-`cryospectra` adapts statistics and methods from the cosmology literature; please cite the works
-you use:
+If you use `cryospectra`, please cite it:
+
+```bibtex
+@software{obrien_cryospectra,
+  author    = {O'Brien, Michael},
+  title     = {cryospectra: higher-order Fourier statistics for cryo-EM in JAX},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25848094},
+  url       = {https://doi.org/10.5281/zenodo.25848094},
+}
+```
+
+This DOI covers every version; each release also has its own on
+[Zenodo](https://doi.org/10.5281/zenodo.25848094).
+
+`cryospectra` also adapts statistics and methods from the cosmology literature; please cite the
+works you use:
 
 - The isotropic basis: R. N. Cahn and Z. Slepian, "Isotropic N-point basis functions and their
   properties," *J. Phys. A* **56**, 325204 (2023), arXiv:2010.14418; and, in two dimensions,

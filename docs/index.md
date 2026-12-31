@@ -2,6 +2,8 @@
 
 **Higher-order Fourier statistics for cryo-EM in JAX: polyspectra and shell correlations.**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25848094.svg)](https://doi.org/10.5281/zenodo.25848094)
+
 ## From the FSC to the TSC
 
 A map's **power spectrum** $P(k)$ averages $|F|^2$ over each resolution shell. The **FSC** between
@@ -97,6 +99,27 @@ diameter first (see [Padding](statistics.md#padding)).
   conformation, without labels.
 - [Parity-odd polyspectra: the hand of a map](examples/parity.md): telling a map from its mirror
   image.
+
+## Citation
+
+If you use `cryospectra`, please cite it:
+
+```bibtex
+@software{obrien_cryospectra,
+  author    = {O'Brien, Michael},
+  title     = {cryospectra: higher-order Fourier statistics for cryo-EM in JAX},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25848094},
+  url       = {https://doi.org/10.5281/zenodo.25848094},
+}
+```
+
+This DOI covers every version; each release also has its own on
+[Zenodo](https://doi.org/10.5281/zenodo.25848094).
+
+`cryospectra` adapts statistics and methods from the cosmology literature: the
+[references](statistics.md#references) list the works to cite for the parts you use.
 
 ## License
 
