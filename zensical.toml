@@ -45,6 +45,7 @@ extra_javascript = [
 
 [project.theme]
 language = "en"
+icon.logo = "material/circle-double"   # resolution shells
 features = [
   "content.code.copy",
   "navigation.footer",
