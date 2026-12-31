@@ -68,7 +68,7 @@ gpu = cryospectra.ExecutionOptions(batch_sizes=cryospectra.BatchSizes(shell=16, 
 sums = cryospectra.BinnedTrispectrum(grid, shell_1, shell_2, execution=gpu)(rfft_1, rfft_2)
 ```
 
-`TritonKernels` needs the optional extra: `pip install "cryospectra[triton-kernels]"`.
+`TritonKernels` needs the optional extra: `pip install "cryospectra[triton]"`.
 
 ::: cryospectra.ExecutionOptions
 

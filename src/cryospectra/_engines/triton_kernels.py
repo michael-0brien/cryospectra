@@ -1,5 +1,5 @@
 """The multipole contraction as Triton kernels, for `TritonKernels` on CUDA GPUs (install
-`cryospectra[triton-kernels]`). Imported only when those kernels are used.
+`cryospectra[triton]`). Imported only when those kernels are used.
 
 Two JAX primitives, each linear in every argument, so that every transform runs in Triton:
 

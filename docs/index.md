@@ -35,7 +35,7 @@ pip install cryospectra
 
 `cryospectra` runs on [JAX](https://docs.jax.dev), on CPU or GPU; install JAX for your hardware
 first, following the [JAX installation guide](https://docs.jax.dev/en/latest/installation.html).
-On an NVIDIA GPU, `pip install "cryospectra[triton-kernels]"` adds optional Triton kernels for
+On an NVIDIA GPU, `pip install "cryospectra[triton]"` adds optional Triton kernels for
 the multipole estimators.
 
 ## Quick start

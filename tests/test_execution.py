@@ -100,5 +100,5 @@ def test_triton_kernels_name_their_extra(monkeypatch):
     monkeypatch.setattr(
         importlib.util, "find_spec", lambda name: None if name == "jax_triton" else find_spec(name)
     )
-    with pytest.raises(ImportError, match=r"cryospectra\[triton-kernels\]"):
+    with pytest.raises(ImportError, match=r"cryospectra\[triton\]"):
         cryospectra.TritonKernels()

@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  deploy:
+  site:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
@@ -26,6 +26,8 @@ jobs:
           uv run --no-sync python scripts/convert_notebooks.py
           uv run --no-sync zensical build --clean
       - name: Deploy to GitHub Pages
+        # pre-releases only check that the site builds; releases and manual runs deploy it
+        if: github.event_name != 'release' || !github.event.release.prerelease
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

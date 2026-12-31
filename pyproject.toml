@@ -49,7 +49,7 @@ test = ["pytest", "scipy"]
 # development tools used by CI
 dev = ["ruff", "pyright"]
 # `TritonKernels`: the multipole contraction as Triton kernels, on CUDA GPUs
-triton-kernels = ["jax-triton>=0.5"]
+triton = ["jax-triton>=0.5"]
 # building the documentation: Zensical, API pages from docstrings, and the example notebooks
 # (scikit-learn: the ensemble notebook's clustering)
 docs = [

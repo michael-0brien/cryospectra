@@ -50,7 +50,7 @@ CPU (CI runs on the CPU). Two markers select parts of the suite:
   CI.
 
 The tests of `TritonKernels` are skipped unless jax-triton is installed (`uv pip install -e
-".[test,dev,triton-kernels]"`). They also run on a CPU, where the kernels lower to XLA.
+".[test,dev,triton]"`). They also run on a CPU, where the kernels lower to XLA.
 
 Two sets of tests compare cryospectra with other codes and are skipped unless those are installed:
 

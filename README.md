@@ -36,7 +36,7 @@ definitions of the statistics, worked examples, and the API reference.
 pip install cryospectra
 ```
 
-On an NVIDIA GPU, `pip install "cryospectra[triton-kernels]"` adds optional Triton kernels for
+On an NVIDIA GPU, `pip install "cryospectra[triton]"` adds optional Triton kernels for
 the multipole estimators.
 
 ## Getting started

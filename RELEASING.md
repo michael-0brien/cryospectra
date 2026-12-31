@@ -1,14 +1,16 @@
 # Releasing
 
 Releases are made from the command line with the [GitHub CLI](https://cli.github.com/). Publishing
-a release builds the package and uploads it to PyPI (`.github/workflows/publish.yml`); the version
-is read from the release's tag, so there is nothing to edit in the code.
+a release, or a pre-release, builds the package and uploads it to PyPI
+(`.github/workflows/publish.yml`), and builds the documentation (`.github/workflows/docs.yml`),
+which a release, not a pre-release, also deploys. The version is read from the release's tag, so
+there is nothing to edit in the code.
 
 ## Pull requests
 
-The release notes list the titles of the merged pull requests, grouped by label
-(`.github/release.yml`), so write each title as a changelog entry ("Add the Fisher normalization to
-`MultipoleBispectrum`") and give it one label:
+A release's notes list the titles of the pull requests merged since the last release, grouped by
+label (`.github/release.yml`), so write each title as a changelog entry ("Add the Fisher
+normalization to `MultipoleBispectrum`") and give it one label:
 
 | Label | Section |
 | --- | --- |
@@ -20,31 +22,28 @@ The release notes list the titles of the merged pull requests, grouped by label
 | `maintenance`, `dependencies` | Maintenance |
 | `skip-changelog` | left out of the notes |
 
-Create the labels once:
+## Publishing
 
-```bash
-gh label create breaking --color B60205 --description "Changes the public API" --force
-gh label create feature --color 0E8A16 --description "New functionality" --force
-gh label create bug --color D93F0B --description "Fixes a bug" --force
-gh label create performance --color 5319E7 --description "Faster or leaner" --force
-gh label create documentation --color 0075CA --description "Docs and examples" --force
-gh label create maintenance --color C5DEF5 --description "Tooling, CI, refactoring" --force
-gh label create dependencies --color C5DEF5 --description "Dependency updates" --force
-gh label create skip-changelog --color EEEEEE --description "Left out of the release notes" --force
-```
+Versions follow [PEP 440](https://peps.python.org/pep-0440/): `0.3.0a1`, `0.3.0b1` and `0.3.0rc1`
+are pre-releases, which `pip install cryospectra` skips unless `--pre` is given.
 
-## A release
+1. Check that CI passes on `main`, tests and documentation build alike.
+2. Publish a pre-release, without notes:
 
-From an up-to-date `main`:
+   ```bash
+   gh release create v0.3.0rc1 --prerelease --notes ""
+   ```
 
-```bash
-gh release create v0.2.0 --generate-notes                     # a release
-gh release create v0.3.0rc1 --generate-notes --prerelease     # a pre-release
-gh release create v0.3.0 --generate-notes --draft             # a draft, to edit the notes first
-```
+3. Check the upload: `pip install --pre cryospectra==0.3.0rc1` in a fresh environment.
+4. Publish the release. Its notes cover every pull request since the last release, pre-releases
+   included:
 
-`gh` creates the tag on `main`, and publishing the release starts the upload to PyPI. Versions
-follow [PEP 440](https://peps.python.org/pep-0440/): `0.3.0rc1`, `0.3.0b1` and `0.3.0a1` are
-pre-releases, which `pip install cryospectra` skips unless `--pre` is given. To check the notes
-before publishing, make a draft and publish it from the release page, or with
-`gh release edit v0.3.0 --draft=false`.
+   ```bash
+   last=$(gh release list --exclude-pre-releases --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
+   gh release create v0.3.0 --generate-notes --notes-start-tag "$last"
+   ```
+
+   For the first release, there is no earlier one: leave out `--notes-start-tag`.
+
+`gh release create` tags the latest commit on `main`. To check the notes before publishing, add
+`--draft`, then publish from the release page or with `gh release edit v0.3.0 --draft=false`.

@@ -99,7 +99,7 @@ class XLAKernels(eqx.Module, strict=True):
 class TritonKernels(eqx.Module, strict=True):
     """Run the multipole contraction as fused Triton kernels, on CUDA GPUs.
 
-    Requires `pip install cryospectra[triton-kernels]`. The multipole contraction (as for
+    Requires `pip install cryospectra[triton]`. The multipole contraction (as for
     `XLAKernels`) then forms the products of two legs in registers instead of memory, and so do
     its derivatives under `jax.grad`, `jax.jvp` and `jax.vmap`. For `MultipoleTrispectrum` on
     volumes this is typically faster than `XLAKernels()` and uses less memory; on images it uses
@@ -128,7 +128,7 @@ class TritonKernels(eqx.Module, strict=True):
     ):
         if importlib.util.find_spec("jax_triton") is None:
             raise ImportError(
-                "`TritonKernels` needs jax-triton: `pip install cryospectra[triton-kernels]`."
+                "`TritonKernels` needs jax-triton: `pip install cryospectra[triton]`."
             )
         _check_precision(precision)
         _check_positive("max_contraction_elements", max_contraction_elements, optional=False)
