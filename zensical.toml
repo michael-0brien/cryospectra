@@ -29,10 +29,11 @@ nav = [
   ] },
   { "API" = [
     { "Functions" = "api/functions.md" },
-    { "FrequencyGrid" = "api/grid.md" },
-    { "HarmonicBasis and rotate_multipoles" = "api/basis.md" },
-    { "Estimators and sums" = "api/estimators.md" },
-    { "Reading and combining sums" = "api/readers.md" },
+    { "Frequency grid" = "api/grid.md" },
+    { "Estimators" = "api/estimators.md" },
+    { "Sums" = "api/sums.md" },
+    { "Multipoles" = "api/multipoles.md" },
+    { "Execution options" = "api/execution.md" },
   ] },
 ]
 extra_css = ["stylesheets/cryospectra.css"]
