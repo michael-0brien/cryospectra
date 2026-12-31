@@ -19,7 +19,8 @@ jobs:
       - name: Install cryospectra with the documentation tools
         run: |
           uv venv --python 3.12
-          uv pip install -e ".[docs]"
+          # JAX 0.11 for the examples until cryojax imports with JAX 0.12
+          uv pip install -e ".[docs]" "jax<0.12"
       - name: Build the site
         run: |
           uv run --no-sync python scripts/convert_notebooks.py

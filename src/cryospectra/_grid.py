@@ -91,7 +91,7 @@ class FrequencyGrid(eqx.Module, strict=True):
             self.shell_width,
             self.minimum_frequency,
             self.maximum_frequency,
-            bool(jax.config.jax_enable_x64),
+            bool(jax.config.read("jax_enable_x64")),
         )
 
     @property
