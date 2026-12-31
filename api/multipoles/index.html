@@ -1158,7 +1158,7 @@ multipoles, see <a href="../deconvolution/">Deconvolution</a>.</p>
 
 <h3 id="cryospectra.HarmonicBasis" class="doc doc-heading">
               <span class="doc doc-object-name doc-class-name">cryospectra.HarmonicBasis</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_basis/harmonic_basis.py#L54-L172">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/de07a5e606746c6f26a6509f80af879197bba248/src/cryospectra/_basis/harmonic_basis.py#L54-L172">[source]</a>
 
 <a href="#cryospectra.HarmonicBasis" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">HarmonicBasis</span><span class="p">(</span><span class="n">max_l</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">max_L</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">l</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">L</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
@@ -1343,7 +1343,7 @@ memory by about 40%. <code>L</code> chooses which multipoles are returned and co
 
 <h4 id="cryospectra.HarmonicBasis.__call__" class="doc doc-heading">
               <span class="doc doc-object-name doc-function-name">__call__</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_basis/harmonic_basis.py#L121-L134">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/de07a5e606746c6f26a6509f80af879197bba248/src/cryospectra/_basis/harmonic_basis.py#L121-L134">[source]</a>
 
 <a href="#cryospectra.HarmonicBasis.__call__" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">__call__</span><span class="p">(</span><span class="o">*</span><span class="n">directions</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">'... d'</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">'... n_multipoles'</span><span class="p">]</span>
@@ -1403,7 +1403,7 @@ memory by about 40%. <code>L</code> chooses which multipoles are returned and co
 
 <h3 id="cryospectra.rotate_multipoles" class="doc doc-heading">
               <span class="doc doc-object-name doc-function-name">cryospectra.rotate_multipoles</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_rotate.py#L29-L77">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/de07a5e606746c6f26a6509f80af879197bba248/src/cryospectra/_rotate.py#L29-L77">[source]</a>
 
 <a href="#cryospectra.rotate_multipoles" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">rotate_multipoles</span><span class="p">(</span><span class="n">sums</span><span class="p">:</span> <span class="n">MultipoleSumsT</span><span class="p">,</span> <span class="n">rotation</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="s1">'3 3'</span><span class="p">]</span> <span class="o">|</span> <span class="n">Float</span><span class="p">[</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">|</span> <span class="n">Float</span><span class="p">[</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="s1">''</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">MultipoleSumsT</span>

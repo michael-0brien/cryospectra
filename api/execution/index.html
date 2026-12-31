@@ -1055,7 +1055,7 @@ takes one as <code>execution=</code>.</p>
 
 <h3 id="cryospectra.ExecutionOptions" class="doc doc-heading">
               <span class="doc doc-object-name doc-class-name">cryospectra.ExecutionOptions</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_execution.py#L139-L173">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/de07a5e606746c6f26a6509f80af879197bba248/src/cryospectra/_execution.py#L139-L173">[source]</a>
 
 <a href="#cryospectra.ExecutionOptions" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ExecutionOptions</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">batch_sizes</span><span class="p">:</span> <span class="n">BatchSizes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">kernels</span><span class="p">:</span> <span class="n">XLAKernels</span> <span class="o">|</span> <span class="n">TritonKernels</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
@@ -1158,7 +1158,7 @@ that apply to it, so one set of options can be passed everywhere.</p>
 
 <h3 id="cryospectra.BatchSizes" class="doc doc-heading">
               <span class="doc doc-object-name doc-class-name">cryospectra.BatchSizes</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_execution.py#L27-L61">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/de07a5e606746c6f26a6509f80af879197bba248/src/cryospectra/_execution.py#L27-L61">[source]</a>
 
 <a href="#cryospectra.BatchSizes" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BatchSizes</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">shell</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">pair</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">harmonic</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
@@ -1274,7 +1274,7 @@ with the product of their batch sizes.</p>
 
 <h3 id="cryospectra.XLAKernels" class="doc doc-heading">
               <span class="doc doc-object-name doc-class-name">cryospectra.XLAKernels</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_execution.py#L64-L96">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/de07a5e606746c6f26a6509f80af879197bba248/src/cryospectra/_execution.py#L64-L96">[source]</a>
 
 <a href="#cryospectra.XLAKernels" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">XLAKernels</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">max_contraction_elements</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="mi">24</span><span class="p">,</span> <span class="n">precision</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'highest'</span><span class="p">,</span> <span class="s1">'tf32x3'</span><span class="p">,</span> <span class="s1">'tf32'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'highest'</span><span class="p">)</span>
@@ -1371,7 +1371,7 @@ that depend on orientation (<code>max_L &gt; 0</code>).</p>
 
 <h3 id="cryospectra.TritonKernels" class="doc doc-heading">
               <span class="doc doc-object-name doc-class-name">cryospectra.TritonKernels</span>
- <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/a3bf16b936f76536654ffa81f62beca2a54c1d5d/src/cryospectra/_execution.py#L99-L136">[source]</a>
+ <a class="cryospectra-source" href="https://github.com/michael-0brien/cryospectra/blob/de07a5e606746c6f26a6509f80af879197bba248/src/cryospectra/_execution.py#L99-L136">[source]</a>
 
 <a href="#cryospectra.TritonKernels" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">TritonKernels</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">precision</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'highest'</span><span class="p">,</span> <span class="s1">'tf32x3'</span><span class="p">,</span> <span class="s1">'tf32'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'highest'</span><span class="p">,</span> <span class="n">max_contraction_elements</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="mi">24</span><span class="p">)</span>
