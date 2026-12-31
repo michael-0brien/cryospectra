@@ -379,22 +379,30 @@ moves to $R\mathbf x$); in 2D, an angle in radians. It takes one rotation; for m
   same estimator applied to a uniform field gives the term exactly, and `deconvolve` removes it
   (see [Deconvolution](#deconvolution)).
 
-**Cost.** Memory and work grow with the number of harmonic components per leg ($2\ell + 1$ per
-degree in 3D, 2 per order in 2D), so the leg degrees `l` are the knob that saves memory. The
-rotation degrees `L` choose which multipoles are returned and cost almost nothing. Peak memory
-measured at $64^3$, in float32 values per voxel:
+**Cost.** Every estimator works from band-passed maps of the whole box, built with FFTs. With $N$
+voxels and $C$ harmonic components per leg, $C = (\ell_{\max} + 1)^2$ in 3D for every degree up to
+$\ell_{\max}$ and $2\ell_{\max} + 1$ in 2D:
 
-| | values per voxel | at $128^3$ |
+| Estimator | Work | Memory |
 | --- | --- | --- |
-| bispectrum, `max_l=2, max_L=2` | 55 | 0.5 GB |
-| bispectrum, `max_l=4, max_L=8` (complete to degree 4) | 143 | 1.2 GB |
-| trispectrum, `max_l=2` | 345 | 2.9 GB |
-| trispectrum, `l=(0, 2)` | 196 | 1.6 GB |
+| power spectrum, FSC | $O(N \log N)$, once | $O(N)$ |
+| binned bispectrum and trispectrum | $O(N \log N)$ per pair of shells | $O(N)$ |
+| bispectrum multipoles | $O(C N \log N + C^2 N)$ per pair of shells | $O(C N)$ |
+| trispectrum multipoles | $O(C N \log N + C^3 N)$ per configuration of shells | $O(C N)$ |
 
-The power spectrum, the bispectrum and the 2D trispectrum take any degree. The 3D trispectrum
-stops at 2: its work grows as the cube of the components per leg. In a call spanning many
-shells, the trispectrum also stores maps for each shell, so its memory grows with the number of
-shells.
+So a binned spectrum costs a few FFTs of the box per pair of shells, and its memory is a few
+copies of the box, whatever the number of shells. Multipoles cost about $C$ times more FFTs, and
+the products of every leg's harmonics soon dominate: $C^2$ for the bispectrum, $C^3$ for the
+trispectrum. Each leg's $C$ maps set their memory.
+
+The leg degrees `l` set $C$, so they are the knob for both. Configurations of shells run one at a
+time by default; `BatchSizes(shell=...)` computes several at once, much faster on a GPU at
+proportionally more memory, and `BatchSizes(harmonic=...)` builds each leg's maps a few harmonics
+at a time, for less memory at the cost of more FFTs (see the
+[execution options](api/execution.md)).
+The rotation degrees `L` only choose which multipoles are returned, and cost almost nothing. The
+power spectrum, the bispectrum and the 2D trispectrum take any degree; the 3D trispectrum stops at
+2, its work growing as $C^3$.
 
 **One pattern for every estimator.** Each estimator adds products of Fourier coefficients over
 configurations, binned by the lengths of the legs and weighted by a function of their
