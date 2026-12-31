@@ -38,49 +38,25 @@ the multipole estimators.
 
 ## Quick start
 
-Start from two aligned maps of the same box size, such as half-maps. `cryospectra`'s functions
-take each map's Fourier transform as returned by `rfftn` (its **rfft**) and a `FrequencyGrid`,
-which holds the box, the voxel size and the **resolution shells**: the FSC's bins, numbered from
-0 at low frequency. Here the maps are read with [mrcfile](https://github.com/ccpem/mrcfile).
+Every function takes each map's Fourier transform as returned by `jnp.fft.rfftn` and a
+`FrequencyGrid`, which holds the box, the voxel size and the **resolution shells**: the FSC's
+bins, numbered from 0 at low frequency.
 
 ```python
 import jax.numpy as jnp
-import mrcfile
-import numpy as np
 import cryospectra
 
-with mrcfile.open("half_map_1.mrc") as f:
-    map_1, voxel_size = f.data.astype(np.float32), float(f.voxel_size.x)
-with mrcfile.open("half_map_2.mrc") as f:
-    map_2 = f.data.astype(np.float32)
+grid = cryospectra.FrequencyGrid(map_1.shape, grid_spacing=voxel_size)
+rfft_1, rfft_2 = jnp.fft.rfftn(map_1), jnp.fft.rfftn(map_2)
 
-grid = cryospectra.FrequencyGrid(map_1.shape, grid_spacing=voxel_size)   # voxel size in Å
-fsc = cryospectra.fsc(jnp.fft.rfftn(map_1), jnp.fft.rfftn(map_2), grid)  # the usual FSC curve
-frequency = grid.shell_centres()   # each shell's spatial frequency, in 1/Å
+power = cryospectra.powerspectrum(rfft_1, grid)             # one value per shell
+fsc = cryospectra.fsc(rfft_1, rfft_2, grid)                 # one value per shell
+bispectrum = cryospectra.bispectrum(rfft_1, grid, 2, 3, 4)  # on shells 2, 3 and 4
+tsc = cryospectra.tsc(rfft_1, rfft_2, grid, 2, 3)           # one value per |K| bin
 ```
 
-The TSC compares the maps two resolution shells at a time: for shells $(k_1, k_2)$, it is the FSC
-between the two maps' **pair maps**, each map band-pass filtered to $k_1$ times the same map
-filtered to $k_2$, with one value per scale of comparison $|\mathbf K|$. Higher-order statistics
-need room around the structure, so pad the maps first, to about three times its diameter (see
-[Padding](statistics.md#padding)), keeping the unpadded box's shells:
-
-```python
-box, diameter = map_1.shape[0], 64     # the structure's diameter, in voxels
-size = 3 * diameter
-
-
-def pad(m):
-    return np.pad(m, [((size - n) // 2, (size - n + 1) // 2) for n in m.shape])
-
-
-padded_grid = cryospectra.FrequencyGrid((size,) * 3, grid_spacing=voxel_size, shell_width=1 / box)
-rfft_1, rfft_2 = jnp.fft.rfftn(pad(map_1)), jnp.fft.rfftn(pad(map_2))
-
-shell_1, shell_2 = padded_grid.valid_shell_pairs(first_shell=1)   # the pairs this box allows
-tsc = cryospectra.tsc(rfft_1, rfft_2, padded_grid, shell_1, shell_2, connected=True)
-# one row per pair of shells, one column per bin of |K|; nan where a pair cannot reach a bin
-```
+Higher-order statistics need room around the structure: pad the maps to about three times its
+diameter first (see [Padding](statistics.md#padding)).
 
 ## Which statistic?
 
@@ -97,11 +73,13 @@ tsc = cryospectra.tsc(rfft_1, rfft_2, padded_grid, shell_1, shell_2, connected=T
 
 `cryospectra` is written in [JAX](https://docs.jax.dev) and composes with it:
 
-- **`jax.jit` and `equinox.filter_jit`:** frequency grids and estimators can be closed over or
-  passed as arguments.
-- **`jax.vmap`** over batches of maps, and **sharding** of stacks of maps across devices.
-- **`jax.grad`** with respect to the maps. Gradients stay finite where some values are undefined
-  (`nan`, such as $|\mathbf K|$ bins that a pair of shells cannot reach).
+- **Transformations:** `jax.jit`, `jax.vmap`, `jax.grad` and `jax.value_and_grad`, and their
+  Equinox analogs `equinox.filter_jit`, `equinox.filter_vmap`, `equinox.filter_grad` and
+  `equinox.filter_value_and_grad`. Frequency grids and estimators are Equinox modules: close over
+  them, or pass them as arguments to the `filter_*` transformations.
+- **`vmap`** over batches of maps, and **sharding** of stacks of maps across devices.
+- **Gradients** with respect to the maps stay finite where some values are undefined (`nan`, such
+  as $|\mathbf K|$ bins that a pair of shells cannot reach).
 - **Shells** decide the structure of the computation, so they must be concrete: Python ints or
   tuples (static under `equinox.filter_jit`), or arrays from outside the transformed function.
 
