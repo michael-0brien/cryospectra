@@ -207,7 +207,7 @@ describes that map:
 - **the bicoherence**, the bispectrum normalized by power: for one map, how strongly its detail on
   shells $k_1$ and $k_2$ combines into its detail on $k_3$, at most 1;
 - **multipole coefficients**, each multipole relative to the monopole's self sums (below);
-- **the parity-odd TSC**, a measure of handedness ([Parity](#parity-the-hand-of-a-map));
+- **the parity-odd trispectrum**, a measure of handedness ([Parity](#parity-the-hand-of-a-map));
 - **trispectra off the diagonal**.
 
 Both normalizations come from the same sums, so choosing one costs nothing.
@@ -470,8 +470,8 @@ included [4]: the same normalization, by another name.
 A map and its mirror image have the same power spectrum, bispectrum and (parity-even) trispectrum:
 the lowest order that can tell them apart is four coefficients, through the **triple product** of
 three legs, $\hat{\mathbf p}_1 \cdot (\hat{\mathbf p}_2 \times \hat{\mathbf p}_3)$, which changes
-sign under a mirror image [7]. Besides the parity-odd multipoles above, `cryospectra` computes a
-parity-odd TSC per bin of $|\mathbf K|$, weighting each quadrilateral by
+sign under a mirror image [7]. Besides the parity-odd multipoles above, `cryospectra` computes the
+binned parity-odd trispectrum per bin of $|\mathbf K|$, weighting each quadrilateral by
 
 $$
 \omega = \begin{cases}
@@ -481,32 +481,34 @@ $$
 \qquad |\omega| \le 1 ,
 $$
 
-with directions in right-handed $x, y, z$, $x$ along the last array axis, as in cryoJAX:
+with directions in right-handed $x, y, z$, $x$ along the last array axis:
 
 $$
 S^{-}_{ab} = \sum_{\square} F_a(\mathbf p_1)\, F_a(\mathbf p_2)\, F_b^*(\mathbf p_3)\, F_b^*(\mathbf p_4)\, \omega ,
 $$
 
 $$
-\mathrm{TSC}^{-} = \frac{S^{-}_{ab}}{\sqrt{S_{aa}\, S_{bb}}} ,
+\hat T^{-} = \frac{S^{-}_{ab}}{\sqrt{S_{aa}\, S_{bb}}} ,
 $$
 
 $$
-\mathrm{TSC}^{-}_{c} = \frac{S^{-}_{ab}}{\sqrt{(S_{aa} - D_{aa})(S_{bb} - D_{bb})}} .
+\hat T^{-}_{c} = \frac{S^{-}_{ab}}{\sqrt{(S_{aa} - D_{aa})(S_{bb} - D_{bb})}} .
 $$
 
-The denominators are the TSC's, but the weight takes a leg from each map's pair map, so this is not
-the cosine of two objects of the same kind: it is a normalized polyspectrum rather than a shell
-correlation, and is not guaranteed to stay within $\pm 1$. Quadrilaterals whose legs pair up have
+This is the parity-odd trispectrum normalized by power, with the TSC's denominators. It is a
+normalized polyspectrum, not a shell correlation, and is not guaranteed to stay within $\pm 1$:
+the weight takes a leg from each map's pair map, so it is not the cosine of two objects of the same
+kind. No parity-odd shell correlation exists at four coefficients: a pair map has two legs, and a
+hand needs three directions. Quadrilaterals whose legs pair up have
 $\omega = 0$, so the parity-odd sum has no disconnected part. (For a real map, $S^-_{ab}$ is purely
 imaginary in 3D and real in 2D; `cryospectra` reports that part, written $S^-$.)
 
 **What it measures.**
 
-- **One map with itself:** $\mathrm{TSC}^-$ is the map's own hand, per $|\mathbf K|$ bin: zero for a
+- **One map with itself:** $\hat T^-$ is the map's own hand, per $|\mathbf K|$ bin: zero for a
   map that is symmetric under inversion (in 2D, under a mirror), and of opposite sign for its
   mirror image. This is the direct handedness test.
-- **Two maps:** mirroring both changes the sign of $\mathrm{TSC}^-$ and leaves the TSC unchanged;
+- **Two maps:** mirroring both changes the sign of $\hat T^-$ and leaves the TSC unchanged;
   mirroring only one is a different comparison, not a sign change. It can depend on the order of
   the maps.
 - **It needs $k_1 \ne k_2$.** Swapping $\mathbf p_1$ and $\mathbf p_2$ reverses $\omega$ but not
@@ -514,7 +516,7 @@ imaginary in 3D and real in 2D; `cryospectra` reports that part, written $S^-$.)
   partner, and the sum is exactly zero.
 
 `BinnedTrispectrum(grid, ..., parity="both")` adds the parity-odd sum, at about three times the
-cost; `estimate_polyspectrum(sums, normalization="power", parity="odd")` reads $\mathrm{TSC}^-$, and
+cost; `estimate_polyspectrum(sums, normalization="power", parity="odd")` reads $\hat T^-$, and
 `estimate_polyspectrum(sums, parity="odd")` the parity-odd trispectrum in physical units. The
 parity-odd four-point function of galaxies is measured the same way [9, 10].
 
@@ -550,6 +552,18 @@ The correlations above are built from sums that also give the polyspectra themse
 physical units. `cryospectra` computes them for every configuration, in the two standard forms of the
 cosmology literature: **binned**, as PolyBin3D [4] and PolySpec [6] do, and in **multipoles**, as
 ENCORE [3] does. Below, $N$ is the number of voxels, $\Delta x$ their size and $d$ the dimension.
+
+**Conjugated legs.** For a real map, $F^*(\mathbf p) = F(-\mathbf p)$. So the product
+$F(\mathbf p_1) F(\mathbf p_2) F^*(\mathbf p_3) F^*(\mathbf p_4)$ with
+$\mathbf p_1 + \mathbf p_2 = \mathbf p_3 + \mathbf p_4$, used by every trispectrum estimator and not
+only the TSC, is the cosmology literature's $F(\mathbf k_1) F(\mathbf k_2) F(\mathbf k_3) F(\mathbf k_4)$
+with $\mathbf k_1 + \mathbf k_2 + \mathbf k_3 + \mathbf k_4 = 0$, for $\mathbf k_3 = -\mathbf p_3$ and
+$\mathbf k_4 = -\mathbf p_4$: the same trispectrum, with legs 3 and 4 pointing the other way, so
+that a quadrilateral is two pairs meeting at $\mathbf K$. The bispectrum's
+$F^*(\mathbf p_1 + \mathbf p_2)$ is the same choice. Binned values do not depend on it. Values that
+depend on leg 3's direction do: a multipole changes sign by $(-1)^{\ell_3}$, and the triple product
+$\omega$ changes sign, so the parity-odd trispectrum has the opposite sign of one defined on
+$\mathbf k_3$.
 
 **Several maps.** Each leg can take a different map, giving a cross-polyspectrum.
 `BinnedBispectrum(grid, k1, k2, k3)(F_1, F_2, F_3)` puts one input on each leg. The trispectrum
@@ -614,8 +628,10 @@ $b$'s sum, depending on $k_3$ alone, is computed once per shell.
 
 These matter only when comparing values with other software.
 
-- **Shells** match `cryojax.ndimage`: shell $s$ is centred at $(s + 1)/L$ cycles per voxel for a
-  box of $L$ voxels per side. `FrequencyGrid.shell_centres` gives them in inverse angstroms.
+- **Shells** are the FSC's: $1/M$ wide in cycles per voxel, with $M$ the largest dimension of the
+  `rfftn` array ($L$ for a box of $L$ voxels per side). Shell $s$ is centred at $(s + 1)/M$, and the
+  zero frequency, the map's mean, is in no shell. `FrequencyGrid.shell_centres` gives the centres,
+  in inverse ångströms when the grid spacing is in ångströms.
 - **Units.** Polyspectra are scaled by the voxel size, so that their values do not depend on the
   box size or sampling: $P$ is in Å³, $B$ in Å⁶ and $T$ in Å⁹ for volumes. (Each is the average
   product of coefficients times $\Delta x^{(n-1)d} / N$, for an $n$-coefficient spectrum in $d$

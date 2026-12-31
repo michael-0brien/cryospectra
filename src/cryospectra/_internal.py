@@ -1,7 +1,6 @@
 """Helpers shared across cryospectra; not public API.
 
-- Frequency grids for `rfftn` arrays. Conventions are shared with `cryojax.ndimage`, so results
-  can be compared directly: arrays are ordered (z, y, x); `rfftn` halves the last axis;
+- Frequency grids for `rfftn` arrays. Arrays are ordered (z, y, x); `rfftn` halves the last axis;
   frequencies are in cycles per grid point unless a grid spacing is given; and the components of
   a frequency vector are ordered (x, y, z), that is, reversed relative to the array axes.
 - `EXACT`, the precision of every matrix product.

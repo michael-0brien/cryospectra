@@ -1,8 +1,7 @@
 """Helpers shared by the engines; not public API.
 
-- Resolution shells: the default shells follow the binning of the FSC in `cryojax.ndimage`
-  (cryojax is not required): bins one step 1/M wide, with M the largest dimension of the
-  `rfftn` grid, so a shell index `s` refers to the same modes as the `s`-th bin of that FSC.
+- Resolution shells: by default the FSC's bins, 1/M wide, with M the largest dimension of the
+  `rfftn` grid; the zero mode is in no shell.
 - Hermitian weights, binned sums, and safe ratios of sums.
 """
 

@@ -17,8 +17,9 @@ from reference_multipoles import full_grid_shells
 
 
 def _odd(sums, connected=False, minimum_connected_fraction=0.0):
-    """The parity-odd TSC: a normalized polyspectrum, not a shell correlation. Every value is
-    kept (no minimum connected share), as these tests check the formula itself."""
+    """The parity-odd trispectrum normalized by power: a normalized polyspectrum, not a shell
+    correlation. Every value is kept (no minimum connected share), as these tests check the
+    formula itself."""
     return estimate_polyspectrum(
         sums,
         normalization="power",
@@ -125,7 +126,7 @@ def test_mirror_images_flip_only_the_odd_part(shape, configuration):
     b = estimator(jnp.fft.rfftn(mirror(x1)), jnp.fft.rfftn(mirror(x2)))
     np.testing.assert_allclose(b.odd_cross, -a.odd_cross, rtol=1e-8, atol=1e-12)
     np.testing.assert_allclose(b.cross, a.cross, rtol=1e-8, atol=1e-12)
-    # one map's own parity-odd TSC: its hand, which a mirror image reverses
+    # one map's own parity-odd trispectrum: its hand, which a mirror image reverses
     own = estimator(*(jnp.fft.rfftn(x1),) * 2)
     own_mirror = estimator(*(jnp.fft.rfftn(mirror(x1)),) * 2)
     np.testing.assert_allclose(

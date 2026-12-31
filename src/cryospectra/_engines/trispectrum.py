@@ -13,8 +13,8 @@ The computation follows the binned estimators of PolyBin3D (Philcox & Flöss): f
 maps, real-space products, FFT-binned sums, and normalizations from the same machinery
 applied to unit fields. The configurations of the trispectrum, its disconnected part and its
 split into parity-even and parity-odd parts follow PolySpec (Philcox).
-Conventions follow `cryojax.ndimage.compute_fourier_shell_correlation`: `rfftn` inputs,
-frequencies in grid units, and shell `s` is the `s`-th FSC bin unless `shell_width` is set.
+Conventions: `rfftn` inputs, frequencies in grid units, and shell `s` is the `s`-th FSC bin
+unless `shell_width` is set.
 """
 
 import collections

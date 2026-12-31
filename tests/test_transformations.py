@@ -62,7 +62,7 @@ def _apply(estimator, a, b):
 
 
 def _normalized(sums, connected=False, parity="even"):
-    """The polyspectrum normalized by power: multipole coefficients, the parity-odd TSC."""
+    """The polyspectrum normalized by power: multipole coefficients, the parity-odd trispectrum."""
     return cryospectra.estimate_polyspectrum(
         sums, normalization="power", connected=connected, parity=parity
     )
@@ -77,7 +77,7 @@ def _is_diagonal(estimator):
 
 def _reader(estimator, options):
     """Shell correlations where they exist; otherwise the polyspectrum normalized by power
-    (bispectra, multipoles, the parity-odd TSC, and trispectra off the diagonal)."""
+    (bispectra, multipoles, the parity-odd trispectrum, and trispectra off the diagonal)."""
     parity = options.get("parity", "even")
     strict = (
         isinstance(estimator, (cryospectra.BinnedPowerspectrum, cryospectra.BinnedTrispectrum))

@@ -331,8 +331,8 @@ def tsc(
     Q_BA. Both are 1 for identical inputs and unchanged when the inputs are swapped; the cross
     pairing is `nan` for `k1 = k2`, where Q_AB = Q_BA.
 
-    For multipole coefficients and the parity-odd TSC, which are not shell correlations, read
-    the trispectrum's sums with `estimate_polyspectrum(sums, normalization="power")`.
+    For multipole coefficients and the parity-odd trispectrum, which are not shell correlations,
+    read the trispectrum's sums with `estimate_polyspectrum(sums, normalization="power")`.
 
     **Arguments:**
 
