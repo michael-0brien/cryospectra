@@ -127,24 +127,34 @@ def test_derivatives_run_in_triton(is_complex):
 
 
 @pytest.mark.parametrize(
-    "shape, basis",
+    "statistic, shape, basis",
     [
-        ((24, 24, 24), cryospectra.HarmonicBasis(max_l=2, max_L=0)),
-        ((48, 48), cryospectra.HarmonicBasis(max_l=4, max_L=0)),
+        ("trispectrum", (24, 24, 24), cryospectra.HarmonicBasis(max_l=2, max_L=0)),
+        ("trispectrum", (48, 48), cryospectra.HarmonicBasis(max_l=4, max_L=0)),
+        # the bispectrum contracts legs only for multipoles that depend on orientation
+        ("bispectrum", (24, 24, 24), cryospectra.HarmonicBasis(max_l=2, max_L=2)),
+        ("bispectrum", (48, 48), cryospectra.HarmonicBasis(max_l=2, max_L=2)),
     ],
 )
-def test_estimators_match_xla_kernels(shape, basis):
+def test_estimators_match_xla_kernels(statistic, shape, basis):
     rng = np.random.default_rng(7)
     maps = jnp.asarray(rng.standard_normal((2, *shape)), jnp.float32)
     grid = cryospectra.FrequencyGrid(shape)
 
     def make(kernels):
-        estimator = cryospectra.MultipoleTrispectrum(
-            grid, 3, 4, basis=basis, execution=ExecutionOptions(kernels=kernels)
-        )
+        execution = ExecutionOptions(kernels=kernels)
+        if statistic == "bispectrum":
+            estimator = cryospectra.MultipoleBispectrum(
+                grid, 3, 4, basis=basis, execution=execution
+            )
+        else:
+            estimator = cryospectra.MultipoleTrispectrum(
+                grid, 3, 4, basis=basis, execution=execution
+            )
 
         def cross(x):
-            return estimator(*(jnp.fft.rfftn(m) for m in x)).cross
+            f1, f2 = (jnp.fft.rfftn(m) for m in x)
+            return (estimator(f1, f1, f2) if statistic == "bispectrum" else estimator(f1, f2)).cross
 
         return cross, jax.grad(lambda x: jnp.sum(jnp.abs(cross(x))))
 

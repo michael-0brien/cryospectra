@@ -19,8 +19,7 @@ def _directions(n, n_dims, seed):
 
 
 def _rotation(seed):
-    """A random rotation matrix, built from a unit quaternion (w, x, y, z), scalar first, as
-    cryoJAX's SO3 does."""
+    """A random rotation matrix, built from a unit quaternion (w, x, y, z), scalar first."""
     w, x, y, z = (q := np.random.default_rng(seed).standard_normal(4)) / np.linalg.norm(q)
     return np.array(
         [

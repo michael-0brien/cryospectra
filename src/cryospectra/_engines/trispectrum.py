@@ -18,7 +18,6 @@ frequencies in grid units, and shell `s` is the `s`-th FSC bin unless `shell_wid
 """
 
 import collections
-import dataclasses
 import functools
 import math
 from typing import NamedTuple
@@ -40,6 +39,10 @@ from .shells import (
     unit_directions,
 )
 from .sums import AbstractTrispectrumSums, check_sum_shapes, concrete_indices
+
+
+def _is_none(x) -> bool:
+    return x is None
 
 
 class BinnedTrispectrumSums(AbstractTrispectrumSums, strict=True):
@@ -1289,7 +1292,7 @@ def _compute_trispectrum_sums(
             input_batch_size=input_batch_size,
         )
         odd_cross = odd_cross.reshape(len(pairs[0]), *batch_shape, odd_cross.shape[-1])
-        return dataclasses.replace(result, odd_cross=odd_cross)
+        return eqx.tree_at(lambda r: r.odd_cross, result, odd_cross, is_leaf=_is_none)
     if rfft_spectrum_2 is None:
         raise ValueError("`rfft_spectrum_2` may be `None` only with `pairs`.")
     complex_dtype = jnp.result_type(rfft_spectrum_1, rfft_spectrum_2, jnp.complex64)
@@ -1333,7 +1336,8 @@ def _compute_trispectrum_sums(
         **extra,
     )
     if parity_odd:
-        result = dataclasses.replace(result, odd_cross=odd(rfft_spectrum_1, rfft_spectrum_2))
+        odd_cross = odd(rfft_spectrum_1, rfft_spectrum_2)
+        result = eqx.tree_at(lambda r: r.odd_cross, result, odd_cross, is_leaf=_is_none)
     return result
 
 

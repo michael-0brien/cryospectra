@@ -1,9 +1,9 @@
 """Rotations: real spherical harmonics of any degree, their rotation (real Wigner D) matrices,
 the coupling of two degrees to a total in the real basis, and conversion of rotation arguments.
 
-Conventions follow cryoJAX's `SO3`: unit quaternions are scalar first (w, x, y, z), a rotation
-acts actively (a vector v goes to R v, `SO3.apply`), and its matrix is `SO3.as_matrix()`. In 2D a
-rotation is an angle in radians, counterclockwise in (x, y), with x along the last array axis.
+Unit quaternions are scalar first (w, x, y, z), and a rotation acts actively: a vector v goes to
+R v. In 2D a rotation is an angle in radians, counterclockwise in (x, y), with x along the last
+array axis.
 
 Real spherical harmonics are orthonormal on the sphere, without the Condon-Shortley phase, ordered
 m = -l, ..., l (sines for m < 0, cosines for m > 0), as in
@@ -132,8 +132,8 @@ def coupling(l1: int, l2: int, L: int) -> np.ndarray:
 
 
 def quaternion_to_matrix(q):
-    """The rotation matrix of unit quaternions (..., 4), scalar first (w, x, y, z), as cryoJAX's
-    `SO3.as_matrix()`; normalized first."""
+    """The rotation matrix of unit quaternions (..., 4), scalar first (w, x, y, z); normalized
+    first."""
     xp = jnp if not isinstance(q, np.ndarray) else np
     q = q / xp.linalg.norm(q, axis=-1, keepdims=True)
     w, x, y, z = q[..., 0], q[..., 1], q[..., 2], q[..., 3]
@@ -148,25 +148,19 @@ def quaternion_to_matrix(q):
 def as_rotation(rotation, n_dims: int) -> Float[Array, "..."]:
     """A rotation argument as a matrix (..., 3, 3) in 3D, or an angle (...) in 2D.
 
-    3D accepts any object with `as_matrix()` (such as cryoJAX's `SO3`), quaternions (..., 4)
-    scalar first, or matrices (..., 3, 3). 2D accepts angles in radians."""
+    3D accepts matrices (..., 3, 3) or quaternions (..., 4), scalar first. 2D accepts angles in
+    radians."""
     if n_dims == 2:
-        if (
-            hasattr(rotation, "as_matrix")
-            or np.ndim(rotation)
-            and np.shape(rotation)[-1:] in ((4,), (3,))
-        ):
+        if np.ndim(rotation) and np.shape(rotation)[-1:] in ((4,), (3,)):
             raise ValueError("2D multipoles rotate by an angle in radians.")
         return jnp.asarray(rotation)
-    if hasattr(rotation, "as_matrix"):
-        rotation = rotation.as_matrix()
     rotation = jnp.asarray(rotation)
     if rotation.shape[-1:] == (4,):
         return jnp.asarray(quaternion_to_matrix(rotation))
     if rotation.shape[-2:] == (3, 3):
         return rotation
     raise ValueError(
-        "3D multipoles rotate by an object with `as_matrix()` (such as cryoJAX's SO3), a "
-        "quaternion (..., 4) scalar first, or a rotation matrix (..., 3, 3); "
+        "3D multipoles rotate by a rotation matrix (..., 3, 3) or a quaternion (..., 4), "
+        "scalar first; "
         f"got shape {rotation.shape}."
     )

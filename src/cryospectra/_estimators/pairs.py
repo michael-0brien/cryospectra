@@ -3,6 +3,7 @@
 import dataclasses
 from typing import TypeVar
 
+import equinox as eqx
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float
@@ -92,12 +93,12 @@ def concatenate_sums(results: list[SumsT]) -> SumsT:
         getattr(r, n) is not None for r in results for n in pair_fields if n not in present
     ):
         raise ValueError("The results differ in which sums they hold (e.g. `odd_cross`).")
-    joined = {
-        name: jnp.concatenate([jnp.asarray(getattr(r, name)) for r in results], axis=0)
+    joined = [
+        jnp.concatenate([jnp.asarray(getattr(r, name)) for r in results], axis=0)
         for name in present
-    }
+    ]
     # The configuration is shared, so the first result supplies it.
-    return dataclasses.replace(results[0], **joined)
+    return eqx.tree_at(lambda r: [getattr(r, name) for name in present], results[0], joined)
 
 
 def _same(a, b) -> bool:

@@ -204,7 +204,7 @@ def test_rotate_gives_the_sums_of_the_rotated_maps(n_dims):
     assert not np.allclose(before, after)  # the rotating multipoles did change
 
 
-def test_rotate_accepts_every_rotation_form_and_vmap():
+def test_rotate_accepts_matrices_and_quaternions_and_vmap():
     shape = (12, 12, 12)
     basis = HarmonicBasis(max_l=2, max_L=2)
     n = len(basis._labels(3, 3))
@@ -218,14 +218,7 @@ def test_rotate_accepts_every_rotation_form_and_vmap():
     q = q / np.linalg.norm(q)
     by_matrix = cryospectra.rotate_multipoles(sums, quaternion_to_matrix(jnp.asarray(q)))
     by_quaternion = cryospectra.rotate_multipoles(sums, jnp.asarray(q))
-
-    class LikeSO3:  # anything with as_matrix(), such as cryoJAX's SO3
-        def as_matrix(self):
-            return quaternion_to_matrix(jnp.asarray(q))
-
-    by_object = cryospectra.rotate_multipoles(sums, LikeSO3())
-    for other in (by_quaternion, by_object):
-        np.testing.assert_allclose(other.cross, by_matrix.cross, atol=1e-12)
+    np.testing.assert_allclose(by_quaternion.cross, by_matrix.cross, atol=1e-12)
     np.testing.assert_allclose(
         by_matrix.self_2[:, 0], values[:, 0]
     )  # the monopole, untouched by nan

@@ -362,10 +362,9 @@ normalization.
 
 **Rotating results.** `cryospectra.rotate_multipoles(sums, rotation)` gives the sums of the maps
 rotated by `rotation`, without recomputing them: rotation-0 multipoles stay as they are and each
-block is multiplied by its rotation matrix, the real Wigner D-matrix [13, 14]. Rotations follow
-cryoJAX: an object with `as_matrix()` (such as its `SO3`), a unit quaternion with the scalar first,
-or a 3 x 3 matrix, acting actively (a feature at $\mathbf x$ moves to $R\mathbf x$); in 2D, an angle
-in radians. It takes one rotation; for many, use `jax.vmap`.
+block is multiplied by its rotation matrix, the real Wigner D-matrix [13, 14]. A rotation is a
+3 x 3 matrix or a unit quaternion with the scalar first, acting actively (a feature at $\mathbf x$
+moves to $R\mathbf x$); in 2D, an angle in radians. It takes one rotation; for many, use `jax.vmap`.
 
 **Two properties of the grid:**
 
