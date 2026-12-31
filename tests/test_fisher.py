@@ -100,7 +100,7 @@ def test_the_fisher_matrix():
     assert np.allclose(np.diag(matrices[shell]), 1.0, atol=0.1)  # close to the continuum's identity
     assert 0 < np.max(np.abs(matrices[shell] - np.diag(np.diag(matrices[shell])))) < 0.1
     assert np.linalg.cond(matrices[shell]) < 2
-    with pytest.raises(TypeError, match="binned sums have none"):
+    with pytest.raises(TypeError, match="needs multipole sums"):
         deconvolve(
             cryospectra.BinnedPowerspectrum(grid)(jnp.ones(grid.rfftn_shape, complex)),
             GridDeconvolution(),
@@ -222,5 +222,5 @@ def test_the_one_shot_keyword_is_deconvolve_then_read():
     np.testing.assert_allclose(
         np.asarray(one_shot), np.asarray(by_hand), rtol=1e-12, equal_nan=True
     )
-    with pytest.raises(TypeError, match="binned sums have none"):
+    with pytest.raises(TypeError, match="needs multipole sums"):
         cryospectra.powerspectrum(r, grid, deconvolution=GridDeconvolution())

@@ -1,8 +1,9 @@
 # Multipoles
 
 The basis of functions of the legs' directions used by the
-[multipole estimators](estimators.md#multipole-estimators), and what is done with their sums:
-rotation and deconvolution. See [Multipoles](../statistics.md#multipoles-resolving-by-shape).
+[multipole estimators](estimators.md#multipole-estimators), and the rotation of their sums; see
+[Multipoles](../statistics.md#multipoles-resolving-by-shape). To undo the grid's mixing of the
+multipoles, see [Deconvolution](deconvolution.md).
 
 ## Basis
 
@@ -11,12 +12,3 @@ rotation and deconvolution. See [Multipoles](../statistics.md#multipoles-resolvi
 ## Rotation
 
 ::: cryospectra.rotate_multipoles
-
-## Deconvolution
-
-Undoing a known mixing of the multipoles, before reading them; see
-[Deconvolution](../statistics.md#deconvolution).
-
-::: cryospectra.deconvolve
-
-::: cryospectra.GridDeconvolution

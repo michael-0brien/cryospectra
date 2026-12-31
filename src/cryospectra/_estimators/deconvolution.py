@@ -75,8 +75,9 @@ def deconvolve(sums: MultipoleSumsT, deconvolution: AbstractDeconvolution) -> Mu
     """Undo a known linear mixing of the multipoles in multipole sums.
 
     On a grid, the multipole sums mix the multipoles: a map whose power does not depend on
-    direction still shows small anisotropic multipoles, from the grid's own symmetry.
-    Deconvolve before reading the sums as usual:
+    direction still shows small anisotropic multipoles, from the grid's own symmetry, and an
+    anisotropic map's power leaks into the monopole, the binned estimate. Deconvolve before
+    reading the sums as usual:
 
         sums = cryospectra.MultipolePowerspectrum(grid, basis)(rfft)
         sums = cryospectra.deconvolve(sums, cryospectra.GridDeconvolution())
@@ -92,7 +93,11 @@ def deconvolve(sums: MultipoleSumsT, deconvolution: AbstractDeconvolution) -> Mu
     if not isinstance(
         sums, MultipolePowerspectrumSums | MultipoleBispectrumSums | MultipoleTrispectrumSums
     ):
-        raise TypeError("Deconvolution undoes the mixing of multipoles: binned sums have none.")
+        raise TypeError(
+            "Deconvolution needs multipole sums: a binned sum is one number per bin, and what "
+            "leaked into it cannot be unmixed. Estimate multipoles, deconvolve, and read the "
+            "monopole."
+        )
     if sums.deconvolved:
         raise ValueError("These sums are already deconvolved.")
     if sums.configuration is None:

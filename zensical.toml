@@ -33,6 +33,7 @@ nav = [
     { "Estimators" = "api/estimators.md" },
     { "Sums" = "api/sums.md" },
     { "Multipoles" = "api/multipoles.md" },
+    { "Deconvolution" = "api/deconvolution.md" },
     { "Execution options" = "api/execution.md" },
   ] },
 ]

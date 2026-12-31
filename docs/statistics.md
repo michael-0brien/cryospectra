@@ -448,8 +448,10 @@ of the cubic combination of degree-4 harmonics). The deconvolved sums show none,
 
 **Where it applies.**
 
-- Multipole power spectra and bispectra, and trispectra in the three-shell form; binned sums have
-  no multipoles to unmix. The one-shot functions take it as a keyword:
+- Multipole power spectra and bispectra, and trispectra in the three-shell form. A binned
+  estimate is the monopole alone, and an anisotropic signal leaks into it as into every multipole;
+  to remove that, estimate multipoles that cover the anisotropy, deconvolve, and read the
+  monopole. The one-shot functions take it as a keyword:
   `cryospectra.powerspectrum(rfft, grid, basis=basis, deconvolution=cryospectra.GridDeconvolution())`.
 - Degrees 1, 2, 3 and 5 are free of the lattice term (the quadrupole included), so for them the
   correction is small; it matters for degrees the lattice's symmetry allows.
