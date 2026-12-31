@@ -2,8 +2,6 @@
 
 **Higher-order Fourier statistics for cryo-EM in JAX: polyspectra and shell correlations.**
 
-Compare cryo-EM maps, and images, beyond the Fourier shell correlation.
-
 ## From the FSC to the TSC
 
 A map's **power spectrum** $P(k)$ averages $|F|^2$ over each resolution shell. The **FSC** between
@@ -14,7 +12,7 @@ spectrum, scaled to lie between $-1$ and $1$. Both multiply *two* Fourier coeffi
 | Fourier coefficients multiplied | One map: how much signal? | Two maps: how alike? |
 | --- | --- | --- |
 | 2 | `powerspectrum`: the power spectrum | `fsc`: the FSC (FRC for images) |
-| 3 | `bispectrum` | none: three coefficients have no shell correlation; cross-bispectra and the bicoherence instead |
+| 3 | `bispectrum` | — |
 | 4 | `trispectrum` | `tsc`: trispectral shell correlation |
 
 The power spectrum and the FSC compare each Fourier coefficient only with its partner at the same
@@ -89,7 +87,7 @@ tsc = cryospectra.tsc(rfft_1, rfft_2, padded_grid, shell_1, shell_2, connected=T
 | You want to know | Use |
 | --- | --- |
 | how well two maps agree, resolution by resolution | `fsc` |
-| whether two maps differ by motion or by added material; how they compare at a chosen length scale | `tsc`, with `connected=True` |
+| how two maps compare across pairs of resolution shells, beyond the FSC | `tsc`, with `connected=True` |
 | how strongly a map's detail on two shells combines into a third | `bispectrum` |
 | the hand of a map, per resolution | `trispectrum` with `parity="odd"`, on shells $k_1 \ne k_2$ |
 | how the arrangement of detail differs in shape, not only in scale | `bispectrum` or `trispectrum` with a `basis` (multipoles) |
